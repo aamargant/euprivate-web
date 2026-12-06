@@ -69,6 +69,18 @@ Los dos formularios envían un `POST` con JSON a `PUBLIC_FORM_ENDPOINT`. El webh
 
 Eventos (con analítica configurada): `cta_click {location}`, `form_start {tipo}`, `lead_submit {tipo}`, `booking_click {tipo}`. Para medir un CTA nuevo basta con añadir `data-cta="ubicación"` al enlace.
 
+## Despliegue
+
+Se sirve desde el VPS de Hetzner (Falkenstein, Alemania) como contenedor Docker (`nginx` con `dist/`) detrás del Traefik compartido (`open-notebook_default`), que gestiona HTTPS con Let's Encrypt. `www.euprivate.eu` redirige a `euprivate.eu`.
+
+```sh
+docker compose up -d --build    # reconstruye y publica; las PUBLIC_* se leen de .env
+```
+
+DNS en Namecheap (Advanced DNS): registro `A` `@` → IP del VPS y `CNAME` `www` → `euprivate.eu`.
+
+`docker-compose.yml` pasa `ALLOW_PLACEHOLDERS=1` para poder publicar con los marcadores `[...]` de `site.ts`; hay que quitarlo en cuanto estén los datos reales.
+
 ## Pendiente antes de publicar
 
 **Datos y textos legales**
@@ -92,4 +104,4 @@ Eventos (con analítica configurada): `cta_click {location}`, `form_start {tipo}
 - [ ] Cal.com autoalojado en la UE y `PUBLIC_BOOKING_URL`
 - [ ] Plausible/Umami y variables `PUBLIC_ANALYTICS_*`
 - [ ] `PUBLIC_FORM_ENDPOINT` en el entorno de build
-- [ ] Hosting en proveedor UE + HTTPS para `euprivate.eu`
+- [x] Hosting en proveedor UE + HTTPS para `euprivate.eu` (Hetzner, Alemania; ver «Despliegue»)

@@ -1,0 +1,38 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        # Se leen de .env (junto a este archivo) al hacer `docker compose build`.
+        PUBLIC_FORM_ENDPOINT: ${PUBLIC_FORM_ENDPOINT:-}
+        PUBLIC_ANALYTICS_SRC: ${PUBLIC_ANALYTICS_SRC:-}
+        PUBLIC_ANALYTICS_SITE: ${PUBLIC_ANALYTICS_SITE:-}
+        PUBLIC_BOOKING_URL: ${PUBLIC_BOOKING_URL:-}
+        # TODO: quitar en cuanto src/data/site.ts tenga los datos reales de la sociedad;
+        # mientras tanto los textos legales se publican con marcadores "[...]".
+        ALLOW_PLACEHOLDERS: "1"
+    image: euprivate-web
+    container_name: euprivate-web
+    restart: unless-stopped
+    mem_limit: 64m
+    networks:
+      - open-notebook_default
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=open-notebook_default"
+      - "traefik.http.services.euprivate.loadbalancer.server.port=80"
+
+      # euprivate.eu y www con Let's Encrypt; www redirige al dominio principal
+      - "traefik.http.routers.euprivate.rule=Host(`euprivate.eu`) || Host(`www.euprivate.eu`)"
+      - "traefik.http.routers.euprivate.entrypoints=websecure"
+      - "traefik.http.routers.euprivate.tls=true"
+      - "traefik.http.routers.euprivate.tls.certresolver=mytlschallenge"
+      - "traefik.http.routers.euprivate.service=euprivate"
+      - "traefik.http.routers.euprivate.middlewares=euprivate-www"
+      - "traefik.http.middlewares.euprivate-www.redirectregex.regex=^https://www\\.euprivate\\.eu/(.*)"
+      - "traefik.http.middlewares.euprivate-www.redirectregex.replacement=https://euprivate.eu/$${1}"
+      - "traefik.http.middlewares.euprivate-www.redirectregex.permanent=true"
+
+networks:
+  open-notebook_default:
+    external: true

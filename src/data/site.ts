@@ -82,7 +82,7 @@ export const company = {
 // TODO: proveedores reales. Si alguno trata datos fuera de la UE/EEE hay que reescribir
 // la sección de transferencias internacionales de /privacidad.
 export const processors: readonly Processor[] = [
-  { name: "[PROVEEDOR DE HOSTING]", service: "Alojamiento de esta web", location: "[PAÍS UE]" },
+  { name: "Hetzner Online GmbH", service: "Alojamiento de esta web", location: "Alemania" },
   { name: "[PROVEEDOR DE n8n]", service: "Recepción y gestión de los formularios", location: "[PAÍS UE]" },
   { name: "[PROVEEDOR DE EMAIL]", service: "Correo electrónico", location: "[PAÍS UE]" },
   { name: "[Plausible Insights OÜ / Umami autoalojado]", service: "Medición de audiencia sin cookies", location: "[PAÍS UE]" },

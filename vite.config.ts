@@ -17,7 +17,7 @@ function rewriteCleanUrl(url: string | undefined): string | undefined {
   return url;
 }
 
-function staticPagesPlugin(env: BuildEnv, isBuild: boolean): Plugin {
+function staticPagesPlugin(env: BuildEnv, isBuild: boolean, allowPlaceholders: boolean): Plugin {
   return {
     name: "euprivate-static-pages",
     configureServer(server) {
@@ -41,9 +41,10 @@ function staticPagesPlugin(env: BuildEnv, isBuild: boolean): Plugin {
       if (isBuild) {
         const pending = pendingPlaceholders();
         if (pending.length > 0) {
-          throw new Error(
-            `Faltan datos reales en src/data/site.ts antes de publicar: ${pending.join(", ")}`,
-          );
+          const message = `Faltan datos reales en src/data/site.ts antes de publicar: ${pending.join(", ")}`;
+          // ALLOW_PLACEHOLDERS=1 publica igualmente, con los textos legales incompletos.
+          if (allowPlaceholders) this.warn(message);
+          else throw new Error(message);
         }
       }
     },
@@ -72,11 +73,12 @@ export default defineConfig(({ command, mode }) => {
   if (loaded["PUBLIC_ANALYTICS_SRC"]) buildEnv.analyticsSrc = loaded["PUBLIC_ANALYTICS_SRC"];
   if (loaded["PUBLIC_ANALYTICS_SITE"]) buildEnv.analyticsSite = loaded["PUBLIC_ANALYTICS_SITE"];
   if (loaded["PUBLIC_BOOKING_URL"]) buildEnv.bookingUrl = loaded["PUBLIC_BOOKING_URL"];
+  const allowPlaceholders = loadEnv(mode, ".", "ALLOW_PLACEHOLDERS")["ALLOW_PLACEHOLDERS"] === "1";
 
   return {
     appType: "mpa",
     envPrefix: ["PUBLIC_", "VITE_"],
-    plugins: [staticPagesPlugin(buildEnv, command === "build")],
+    plugins: [staticPagesPlugin(buildEnv, command === "build", allowPlaceholders)],
     build: {
       rollupOptions: {
         input: {
