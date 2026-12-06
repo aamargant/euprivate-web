@@ -130,7 +130,7 @@ function renderWorkbench(): string {
 
 function renderArchitectureBlueprint(): string {
   return `<figure class="arch-figure" aria-labelledby="arch-caption">
-    <svg class="arch-svg" viewBox="0 0 1120 310" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de flujo de datos dentro del perímetro del cliente: documentos corporativos pasan por seudonimización previa, RAG documental y modelo open source local, devolviendo respuestas con citas y registro de auditoría sin llamadas a APIs externas">
+    <svg class="arch-svg arch-svg--desktop" viewBox="0 0 1120 310" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de flujo de datos dentro del perímetro del cliente: documentos corporativos pasan por seudonimización previa, RAG documental y modelo open source local, devolviendo respuestas con citas y registro de auditoría sin llamadas a APIs externas">
       <rect x="0" y="0" width="1120" height="310" rx="14" fill="#091526" />
       <rect x="14" y="14" width="1092" height="282" rx="10" fill="#0d1b2f" stroke="#284266" stroke-width="1.5" stroke-dasharray="6 6" />
       <text x="36" y="44" fill="#93c5fd" font-family="Space Grotesk, Inter, sans-serif" font-size="14" font-weight="600">Perímetro exclusivo del cliente (On-premise o nodo dedicado en la UE)</text>
@@ -184,6 +184,33 @@ function renderArchitectureBlueprint(): string {
       <line x1="36" y1="256" x2="1084" y2="256" stroke="#213858" stroke-width="1" />
       <text x="36" y="280" fill="#9eb0c9" font-family="Inter, sans-serif" font-size="13">Cifrado en tránsito y en reposo con claves propias · Contrato de encargo art. 28 RGPD</text>
     </svg>
+
+    <div class="arch-mobile" aria-label="Flujo de datos en el perímetro del cliente">
+      <div class="arch-mobile-head">
+        <strong>Perímetro exclusivo del cliente</strong>
+        <span>On-premise o nodo dedicado UE · 0 llamadas a APIs externas</span>
+      </div>
+      <ol class="arch-mobile-steps">
+        <li class="arch-mobile-step">
+          <h3>Documentos internos</h3>
+          <p>Contratos, nóminas, expedientes e informes protegidos con SSO, MFA y roles.</p>
+        </li>
+        <li class="arch-mobile-step arch-mobile-step--focus">
+          <h3>Seudonimización previa</h3>
+          <p>Nombres, DNI, IBAN y direcciones se sustituyen por <mark class="pii-token">[PERSONA_1]</mark> y <mark class="pii-token">[IBAN_1]</mark> antes del modelo.</p>
+        </li>
+        <li class="arch-mobile-step">
+          <h3>RAG y modelo local</h3>
+          <p>Cuadernos segregados y modelo open source en tu entorno, sin entrenamiento con tus datos.</p>
+        </li>
+        <li class="arch-mobile-step">
+          <h3>Respuesta con citas</h3>
+          <p>Referencia exacta a documento y página, con registro de auditoría interno.</p>
+        </li>
+      </ol>
+      <p class="arch-mobile-foot">Cifrado en tránsito y en reposo con claves propias · Contrato de encargo art. 28 RGPD</p>
+    </div>
+
     <figcaption id="arch-caption" class="arch-caption">
       Flujo de tratamiento íntegro dentro del entorno del cliente: el modelo open source procesa únicamente texto seudonimizado y cada respuesta enlaza con el documento y la página originales.
     </figcaption>
@@ -250,8 +277,8 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
     .map(
       (row) => `<tr>
         <th scope="row">${escapeHtml(row.criterion)}</th>
-        <td>${escapeHtml(row.onPremise)}</td>
-        <td class="col-featured">${escapeHtml(row.sovereignCloud)}</td>
+        <td data-label="On-premise">${escapeHtml(row.onPremise)}</td>
+        <td class="col-featured" data-label="Nube soberana europea">${escapeHtml(row.sovereignCloud)}</td>
       </tr>`,
     )
     .join("");
@@ -357,16 +384,18 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
       </div>
     </section>
 
-    <section id="producto" class="container section">
-      <div class="section-lead">
-        <h2 class="section-heading">Todo lo que esperas de una IA moderna, sin exponer tus datos.</h2>
-        <p class="section-copy">Combina búsqueda conversacional con citas verificables y cuadernos documentales por proyecto, ejecutando modelos open source dentro de tu propio perímetro.</p>
-      </div>
+    <section id="producto" class="light-band">
+      <div class="container section">
+        <div class="section-lead">
+          <h2 class="section-heading">Todo lo que esperas de una IA moderna, sin exponer tus datos.</h2>
+          <p class="section-copy">Combina búsqueda conversacional con citas verificables y cuadernos documentales por proyecto, ejecutando modelos open source dentro de tu propio perímetro.</p>
+        </div>
 
-      ${renderArchitectureBlueprint()}
+        ${renderArchitectureBlueprint()}
 
-      <div class="feature-matrix">
-        ${featuresHtml}
+        <div class="feature-matrix">
+          ${featuresHtml}
+        </div>
       </div>
     </section>
 
@@ -406,13 +435,15 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
       </div>
     </section>
 
-    <section class="container section">
-      <div class="section-lead">
-        <h2 class="section-heading">Para los equipos que más información sensible manejan.</h2>
-        <p class="section-copy">Cada departamento trabaja en colecciones documentales segregadas con permisos propios y seudonimización automática de datos personales.</p>
-      </div>
-      <div class="audience-grid">
-        ${audiencesHtml}
+    <section class="light-band">
+      <div class="container section">
+        <div class="section-lead">
+          <h2 class="section-heading">Para los equipos que más información sensible manejan.</h2>
+          <p class="section-copy">Cada departamento trabaja en colecciones documentales segregadas con permisos propios y seudonimización automática de datos personales.</p>
+        </div>
+        <div class="audience-grid">
+          ${audiencesHtml}
+        </div>
       </div>
     </section>
 
@@ -469,7 +500,7 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
         <form class="lead-form" data-lead-form data-form-type="dossier" data-contact-email="${escapeHtml(company.contactEmail)}">
           <div class="field-full form-head">
             <h3>Dossier de seguridad para tu DPO</h3>
-            <p>Arquitectura, medidas de seguridad, lista de subencargados y modelo de contrato de encargo (art. 28 RGPD). Te lo enviamos por email.</p>
+            <p>Arquitectura, medidas de seguridad, lista de subencargados y modelo de contrato de encargo (art. 28 RGPD). Descarga inmediata en PDF al enviar el formulario.</p>
           </div>
           <label class="field">
             <span>Nombre</span>
@@ -486,20 +517,22 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
           </label>
           <label class="hp" aria-hidden="true">No rellenar<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
           ${renderFormConsent("Enviarte el dossier y responder a tus dudas sobre él.")}
-          <button class="btn btn-primary field-full" type="submit">Recibir el dossier</button>
+          <button class="btn btn-primary field-full" type="submit">Descargar dossier (PDF)</button>
           <p class="field-full form-status" data-form-status role="status" aria-live="polite"></p>
         </form>
       </div>
     </section>
 
-    <section id="preguntas" class="container section">
-      <div class="faq-layout">
-        <div class="faq-intro">
-          <h2 class="section-heading">Preguntas frecuentes</h2>
-          <p class="section-copy">Respuestas directas sobre soberanía del dato, seudonimización RGPD, infraestructura y puesta en marcha.</p>
-        </div>
-        <div class="faq-list">
-          ${faqsHtml}
+    <section id="preguntas" class="light-band">
+      <div class="container section">
+        <div class="faq-layout">
+          <div class="faq-intro">
+            <h2 class="section-heading">Preguntas frecuentes</h2>
+            <p class="section-copy">Respuestas directas sobre soberanía del dato, seudonimización RGPD, infraestructura y puesta en marcha.</p>
+          </div>
+          <div class="faq-list">
+            ${faqsHtml}
+          </div>
         </div>
       </div>
     </section>

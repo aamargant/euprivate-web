@@ -98,7 +98,8 @@ export function initLeadForm(form: HTMLFormElement): void {
 
   const goToThanks = async (): Promise<void> => {
     await track("lead_submit", { tipo });
-    window.location.assign(`/gracias?tipo=${tipo}`);
+    const suffix = tipo === "dossier" ? "&descarga=1" : "";
+    window.location.assign(`/gracias?tipo=${tipo}${suffix}`);
   };
 
   form.addEventListener("focusin", () => void track("form_start", { tipo }), { once: true });
