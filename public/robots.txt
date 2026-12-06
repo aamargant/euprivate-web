@@ -4,3 +4,4 @@ Disallow: /gracias
 Disallow: /aviso-legal
 Disallow: /privacidad
 Disallow: /cookies
+Disallow: /EUPrivate-Dossier-DPO.pdf

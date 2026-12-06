@@ -11,7 +11,7 @@ if (workbench) initWorkbench(workbench);
 const heroHeader = document.querySelector<HTMLElement>(".site-header--hero[data-site-header]");
 if (heroHeader) {
   const syncHeader = (): void => {
-    heroHeader.classList.toggle("is-scrolled", window.scrollY > 24);
+    heroHeader.classList.toggle("is-scrolled", window.scrollY > 4);
   };
   syncHeader();
   window.addEventListener("scroll", syncHeader, { passive: true });

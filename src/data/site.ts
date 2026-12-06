@@ -61,6 +61,9 @@ export const site = {
   year: 2026,
   /** Fecha de la última revisión de los textos legales. */
   legalUpdated: "5 de diciembre de 2026",
+  /** Ruta pública del dossier técnico de seguridad para DPO (descargado tras el formulario). */
+  dossierPdfPath: "/EUPrivate-Dossier-DPO.pdf",
+  dossierPdfFilename: "EUPrivate-Dossier-Seguridad-DPO.pdf",
 } as const;
 
 // TODO: datos reales de la sociedad antes de publicar. `npm run build` falla mientras quede algún "[...]".

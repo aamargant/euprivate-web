@@ -37,8 +37,18 @@ export function renderGraciasPage(env: BuildEnv): { head: string; body: string }
       </div>
 
       <div data-variant="dossier" class="thanks-block" hidden>
-        <h1 class="legal-title">Gracias. El dossier va de camino a tu email.</h1>
-        <p class="section-copy">Si no lo ves en unos minutos, revisa la carpeta de spam. Cuando tu DPO lo haya revisado, podemos comentar cada punto con tu equipo.</p>
+        <h1 class="legal-title">Gracias. Tu dossier de seguridad está listo.</h1>
+        <p class="section-copy">La descarga del PDF debería iniciarse automáticamente. Si no comienza en unos segundos, puedes descargarlo directamente desde aquí:</p>
+        <div>
+          <a
+            class="btn btn-primary"
+            href="${escapeHtml(site.dossierPdfPath)}"
+            download="${escapeHtml(site.dossierPdfFilename)}"
+            data-dossier-download
+            data-cta="dossier-download"
+          >Descargar dossier (PDF)</a>
+        </div>
+        <p class="section-copy">Cuando tu DPO y tu equipo de IT lo hayan revisado, podemos comentar cada punto en una llamada de 30 minutos.</p>
       </div>
 
       ${bookingHtml}
