@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { defineConfig, loadEnv, type Plugin } from "vite";
-import { pendingPlaceholders } from "./src/data/site.ts";
+import { pendingPlaceholders, site } from "./src/data/site.ts";
 import { renderPage, resolvePageKey } from "./src/build/render.ts";
 import type { BuildEnv } from "./src/templates/html.ts";
 
@@ -15,6 +17,23 @@ function rewriteCleanUrl(url: string | undefined): string | undefined {
     return `${trimmed}/index.html${query}`;
   }
   return url;
+}
+
+/**
+ * El dossier de public/ lo leerá un DPO: solo se publica la versión revisada, cuyo
+ * SHA-256 se anota en site.dossierPdfSha256. Devuelve el motivo si no se puede publicar.
+ */
+function dossierApprovalIssue(): string | null {
+  const actual = createHash("sha256")
+    .update(readFileSync(new URL(`./public${site.dossierPdfPath}`, import.meta.url)))
+    .digest("hex");
+  const approved: string = site.dossierPdfSha256;
+  if (approved === actual) return null;
+  const state = approved === "" ? "no está aprobado" : "ha cambiado desde que se aprobó";
+  return (
+    `El dossier ${site.dossierPdfPath} ${state}. Revísalo (sin marcadores [...] ni notas internas) ` +
+    `y, cuando esté aprobado, anota su SHA-256 en site.dossierPdfSha256: ${actual}`
+  );
 }
 
 function staticPagesPlugin(env: BuildEnv, isBuild: boolean, allowPlaceholders: boolean): Plugin {
@@ -37,15 +56,21 @@ function staticPagesPlugin(env: BuildEnv, isBuild: boolean, allowPlaceholders: b
       });
     },
     buildStart() {
-      // Guardia de producción: nunca publicar con marcadores legales "[...]" sin rellenar.
-      if (isBuild) {
-        const pending = pendingPlaceholders();
-        if (pending.length > 0) {
-          const message = `Faltan datos reales en src/data/site.ts antes de publicar: ${pending.join(", ")}`;
-          // ALLOW_PLACEHOLDERS=1 publica igualmente, con los textos legales incompletos.
-          if (allowPlaceholders) this.warn(message);
-          else throw new Error(message);
-        }
+      // Guardia de producción: nunca publicar con marcadores legales "[...]" sin rellenar
+      // ni con un dossier que no sea la versión aprobada.
+      if (!isBuild) return;
+      const problems: string[] = [];
+      const pending = pendingPlaceholders();
+      if (pending.length > 0) {
+        problems.push(`Faltan datos reales en src/data/site.ts antes de publicar: ${pending.join(", ")}`);
+      }
+      const dossierIssue = dossierApprovalIssue();
+      if (dossierIssue) problems.push(dossierIssue);
+      if (problems.length > 0) {
+        const message = problems.join("\n");
+        // ALLOW_PLACEHOLDERS=1 publica igualmente (p. ej. previsualización), avisando en el build.
+        if (allowPlaceholders) this.warn(message);
+        else throw new Error(message);
       }
     },
     handleHotUpdate({ file, server }) {

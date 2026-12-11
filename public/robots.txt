@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
-Disallow: /gracias
-Disallow: /aviso-legal
-Disallow: /privacidad
-Disallow: /cookies
+# /gracias, /aviso-legal, /privacidad y /cookies llevan <meta name="robots" content="noindex">.
+# No se bloquean aquí: si se bloquearan, los buscadores no podrían leer esa etiqueta.
 Disallow: /EUPrivate-Dossier-DPO.pdf
+
+Sitemap: https://euprivate.eu/sitemap.xml

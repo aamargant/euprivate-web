@@ -36,6 +36,58 @@ const messages: Record<Exclude<Status, "idle">, string> = {
   error: "No se ha podido enviar. Inténtalo de nuevo o escríbenos a",
 };
 
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+/** Mensajes junto a cada campo obligatorio, en lugar de los globos genéricos del navegador. */
+const fieldMessages: Readonly<Record<string, string>> = {
+  nombre: "Escribe tu nombre.",
+  empresa: "Escribe el nombre de tu empresa.",
+  email: "Escribe un email válido, por ejemplo nombre@empresa.com.",
+  area: "Elige el área principal.",
+  privacidad: "Para responderte necesitamos que aceptes la política de privacidad.",
+};
+
+/** Elemento del mensaje de error de un campo (se crea la primera vez que hace falta). */
+function errorElement(control: Control): HTMLElement {
+  const id = `${control.form?.dataset["formType"] ?? "form"}-${control.name}-error`;
+  const existing = document.getElementById(id);
+  if (existing) return existing;
+  const message = document.createElement("span");
+  message.id = id;
+  message.className = "field-error";
+  const label = control.closest("label");
+  if (control.type === "checkbox" && label) {
+    // En las casillas, el mensaje va bajo la etiqueta para no romper la fila casilla + texto.
+    message.classList.add("field-full");
+    label.after(message);
+  } else {
+    (label ?? control.parentElement)?.append(message);
+  }
+  return message;
+}
+
+function showFieldError(control: Control, text: string | null): void {
+  const message = errorElement(control);
+  const describedBy = new Set((control.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean));
+  message.textContent = text ?? "";
+  message.hidden = text === null;
+  if (text === null) {
+    control.removeAttribute("aria-invalid");
+    describedBy.delete(message.id);
+  } else {
+    control.setAttribute("aria-invalid", "true");
+    describedBy.add(message.id);
+  }
+  if (describedBy.size > 0) control.setAttribute("aria-describedby", [...describedBy].join(" "));
+  else control.removeAttribute("aria-describedby");
+}
+
+function validateControl(control: Control): boolean {
+  const valid = control.checkValidity();
+  showFieldError(control, valid ? null : (fieldMessages[control.name] ?? control.validationMessage));
+  return valid;
+}
+
 /** Dominios de correo personal: solo mostramos una sugerencia, nunca bloqueamos el envío. */
 const FREE_EMAIL_DOMAINS = new Set([
   "gmail.com", "googlemail.com", "hotmail.com", "hotmail.es", "outlook.com", "outlook.es", "live.com",
@@ -102,6 +154,19 @@ export function initLeadForm(form: HTMLFormElement): void {
     window.location.assign(`/gracias?tipo=${tipo}${suffix}`);
   };
 
+  // Validación propia: cada error aparece junto a su campo y se anuncia con aria-describedby.
+  form.noValidate = true;
+  const requiredControls = Array.from(
+    form.querySelectorAll<Control>("input[required], select[required], textarea[required]"),
+  );
+  for (const control of requiredControls) {
+    const revalidate = (): void => {
+      if (control.getAttribute("aria-invalid") === "true") validateControl(control);
+    };
+    control.addEventListener("input", revalidate);
+    control.addEventListener("change", revalidate);
+  }
+
   form.addEventListener("focusin", () => void track("form_start", { tipo }), { once: true });
 
   emailInput?.addEventListener("change", () => {
@@ -110,10 +175,13 @@ export function initLeadForm(form: HTMLFormElement): void {
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!form.reportValidity()) {
+    const invalid = requiredControls.filter((control) => !validateControl(control));
+    if (invalid.length > 0) {
       setStatus("invalid");
+      invalid[0]?.focus();
       return;
     }
+    setStatus("idle");
 
     const data = new FormData(form);
     // Honeypot: un humano no rellena este campo oculto. Fingimos éxito sin enviar nada.

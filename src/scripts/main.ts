@@ -1,11 +1,15 @@
 import { initLeadForm } from "./demo-form.ts";
 import { initWorkbench } from "./workbench.ts";
+import { initCipherFlow } from "./cipher-flow.ts";
 import { track } from "../lib/analytics.ts";
 
 document.querySelectorAll<HTMLFormElement>("form[data-lead-form]").forEach(initLeadForm);
 
 const workbench = document.querySelector<HTMLElement>("[data-workbench]");
 if (workbench) initWorkbench(workbench);
+
+const cipherCanvas = document.querySelector<HTMLCanvasElement>("[data-cipher-flow]");
+if (cipherCanvas) initCipherFlow(cipherCanvas);
 
 // Separación visual de la cabecera fija al hacer scroll sobre el hero.
 const heroHeader = document.querySelector<HTMLElement>(".site-header--hero[data-site-header]");

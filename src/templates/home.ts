@@ -12,7 +12,6 @@ import {
   securityPoints,
   site,
   steps,
-  transparency,
   workbenchScenarios,
 } from "../data/site.ts";
 import {
@@ -44,19 +43,19 @@ function renderWorkbench(): string {
   const initial = workbenchScenarios[0];
   if (!initial) return "";
 
+  // Pestañas ARIA: solo la seleccionada entra en el orden de tabulación; las flechas cambian de escenario.
   const tabsHtml = workbenchScenarios
-    .map(
-      (scenario, index) =>
-        `<button type="button" role="tab" class="wb-tab" data-wb-tab="${escapeHtml(scenario.id)}" aria-selected="${index === 0 ? "true" : "false"}">${escapeHtml(scenario.label)}</button>`,
-    )
+    .map((scenario, index) => {
+      const selected = index === 0;
+      return `<button type="button" role="tab" class="wb-tab" id="wb-tab-${escapeHtml(scenario.id)}" data-wb-tab="${escapeHtml(scenario.id)}" aria-controls="wb-panel" aria-selected="${selected ? "true" : "false"}" tabindex="${selected ? "0" : "-1"}">${escapeHtml(scenario.label)}</button>`;
+    })
     .join("");
 
   const mappingsHtml = initial.mappings
     .map(
       (item) => `<tr>
         <td class="wb-original">${escapeHtml(item.original)}</td>
-        <td class="wb-arrow" aria-hidden="true">→</td>
-        <td><mark class="pii-token">${escapeHtml(item.token)}</mark></td>
+        <td><span class="wb-arrow" aria-hidden="true">→</span><mark class="pii-token">${escapeHtml(item.token)}</mark></td>
         <td class="wb-cat">${escapeHtml(item.category)}</td>
       </tr>`,
     )
@@ -79,7 +78,7 @@ function renderWorkbench(): string {
       </label>
     </div>
 
-    <div class="wb-grid">
+    <div class="wb-grid" id="wb-panel" role="tabpanel" aria-labelledby="wb-tab-${escapeHtml(initial.id)}" data-wb-panel>
       <div class="wb-pane wb-pane--filter">
         <div class="wb-pane-head">
           <span class="wb-pane-title">Capa de seudonimización previa</span>
@@ -89,10 +88,9 @@ function renderWorkbench(): string {
           <table class="wb-table">
             <thead>
               <tr>
-                <th>Dato detectado</th>
-                <th aria-hidden="true"></th>
-                <th>Etiqueta enviada al modelo</th>
-                <th>Categoría</th>
+                <th scope="col">Dato detectado</th>
+                <th scope="col">Etiqueta enviada al modelo</th>
+                <th scope="col">Categoría</th>
               </tr>
             </thead>
             <tbody data-wb-mappings>
@@ -231,7 +229,7 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
   const head = renderDocumentHead({
     title: `${site.name} | IA privada para empresas europeas`,
     description:
-      "Asistente de IA y cuaderno documental desplegados en tu infraestructura o en un nodo aislado en la nube europea, con seudonimización RGPD. Para equipos legales, de RRHH, finanzas y operaciones.",
+      "IA privada para empresas europeas: asistente con citas y cuaderno documental en tu infraestructura o en un nodo dedicado en la UE, con seudonimización previa.",
     pathname: "/",
     jsonLd: [faqJsonLd],
     env,
@@ -317,20 +315,12 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
     )
     .join("");
 
-  const diligenceHtml = dueDiligenceAreas
+  // Qué contiene el dossier, junto a su formulario.
+  const dossierContentsHtml = dueDiligenceAreas
     .map(
-      (area) => `<div class="diligence-item">
-        <h3>${escapeHtml(area.title)}</h3>
+      (area) => `<article class="fact-item">
+        <h4>${escapeHtml(area.title)}</h4>
         <p>${escapeHtml(area.text)}</p>
-      </div>`,
-    )
-    .join("");
-
-  const transparencyHtml = transparency
-    .map(
-      (fact) => `<article class="fact-item">
-        <h3>${escapeHtml(fact.title)}</h3>
-        <p>${escapeHtml(fact.text)}</p>
       </article>`,
     )
     .join("");
@@ -360,17 +350,66 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
     .join("");
 
   const body = `${renderHeader(true)}
-  <main>
+  <main id="contenido" tabindex="-1">
     <section id="inicio" class="hero-stage">
-      <div class="container hero-inner">
-        <div class="hero-header">
-          <h1 class="hero-title">La IA privada que tus documentos confidenciales sí pueden usar.</h1>
-          <p class="hero-sub">Asistente de IA y cuaderno documental en tu infraestructura o en tu nodo europeo. Seudonimización previa al modelo, sin salir de tu perímetro.</p>
-          <div class="hero-cta-wrap">
-            <a class="btn btn-light" href="#demo" data-cta="hero">Solicitar demo privada</a>
+      <!-- Escena partida por la rendija: titular a la izquierda; texto y botones a la derecha. -->
+      <div class="hero-scene" data-hero-scene>
+        <div class="hero-cipher-band" aria-hidden="true">
+          <canvas class="hero-cipher-canvas" data-cipher-flow></canvas>
+        </div>
+
+        <div class="container hero-split" data-cipher-anchor>
+          <div class="hero-split-left">
+            <p class="hero-eyebrow">Para Legal, RRHH, Finanzas y Operaciones</p>
+            <h1 class="hero-title">La IA privada que tus documentos confidenciales sí pueden usar.</h1>
+          </div>
+          <div class="hero-split-right">
+            <span class="hero-slashes" aria-hidden="true">//////////////////</span>
+            <p class="hero-sub">Asistente de IA y cuaderno documental en tu infraestructura o en tu nodo europeo. <strong>Seudonimización previa al modelo</strong>, sin salir de tu perímetro.</p>
+            <div class="hero-ctas">
+              <a class="btn btn-light" href="#demo" data-cta="hero">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
+                <span>Solicitar demo<span class="hero-cta-extra"> privada</span></span>
+              </a>
+              <a class="btn btn-outline-light" href="#dossier" data-cta="hero-dossier">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                <span>Dossier<span class="hero-cta-extra"> para tu</span> DPO</span>
+              </a>
+            </div>
           </div>
         </div>
 
+        <div class="hero-ribbon-space" aria-hidden="true"></div>
+
+        <div class="container hero-cipher-legend" aria-hidden="true">
+          <span>Documentos confidenciales</span>
+          <span class="hero-cipher-legend-mid">Capa de seudonimización previa</span>
+          <span class="hero-cipher-legend-right">Modelo local en tu perímetro</span>
+        </div>
+      </div>
+
+      <div class="container">
+        <ul class="hero-trust-strip" aria-label="Garantías verificables de EUPrivate">
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <span>Modelo en tu perímetro</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="20" cy="12" r="1.3"></circle><circle cx="18.93" cy="16" r="1.3"></circle><circle cx="16" cy="18.93" r="1.3"></circle><circle cx="12" cy="20" r="1.3"></circle><circle cx="8" cy="18.93" r="1.3"></circle><circle cx="5.07" cy="16" r="1.3"></circle><circle cx="4" cy="12" r="1.3"></circle><circle cx="5.07" cy="8" r="1.3"></circle><circle cx="8" cy="5.07" r="1.3"></circle><circle cx="12" cy="4" r="1.3"></circle><circle cx="16" cy="5.07" r="1.3"></circle><circle cx="18.93" cy="8" r="1.3"></circle></svg>
+            <span>Datos en la UE</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4H5v16h3"></path><path d="M16 4h3v16h-3"></path><line x1="9.5" y1="12" x2="14.5" y2="12"></line></svg>
+            <span>Seudonimización previa</span>
+          </li>
+          <li>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+            <span>Contrato art. 28 RGPD</span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="container hero-workbench-wrap">
         ${renderWorkbench()}
       </div>
     </section>
@@ -474,16 +513,6 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
             ${securityHtml}
           </div>
         </div>
-
-        <div class="diligence-panel">
-          <div class="diligence-header">
-            <h3>Qué cubre nuestra documentación técnica para evaluación IT y DPO</h3>
-            <p>Información verificable organizada en los cuatro ejes habituales de diligencia tecnológica y cumplimiento.</p>
-          </div>
-          <div class="diligence-grid">
-            ${diligenceHtml}
-          </div>
-        </div>
       </div>
     </section>
 
@@ -492,8 +521,11 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
         <div class="split-copy">
           <h2 class="section-heading">Evalúanos antes de hablar con nosotros.</h2>
           <p class="section-copy">Antes de cualquier reunión, tu equipo puede comprobar quiénes somos, dónde se tratan los datos y cómo protegemos cada documento.</p>
-          <div class="facts-grid">
-            ${transparencyHtml}
+          <div class="next-block">
+            <h3>Qué incluye el dossier</h3>
+            <div class="facts-grid">
+              ${dossierContentsHtml}
+            </div>
           </div>
         </div>
 
@@ -566,7 +598,8 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
           </label>
           <label class="field field-full">
             <span>Área principal</span>
-            <select name="area">
+            <select name="area" required>
+              <option value="" disabled selected>Elige un área</option>
               ${areaOptionsHtml}
             </select>
           </label>

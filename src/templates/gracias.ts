@@ -26,7 +26,7 @@ export function renderGraciasPage(env: BuildEnv): { head: string; body: string }
     : "";
 
   const body = `${renderHeader(false)}
-  <main>
+  <main id="contenido" tabindex="-1">
     <section class="container section thanks-doc">
       <div data-variant="demo" class="thanks-block">
         <h1 class="legal-title">Gracias. Te escribimos en 1 día laborable.</h1>
@@ -49,6 +49,7 @@ export function renderGraciasPage(env: BuildEnv): { head: string; body: string }
           >Descargar dossier (PDF)</a>
         </div>
         <p class="section-copy">Cuando tu DPO y tu equipo de IT lo hayan revisado, podemos comentar cada punto en una llamada de 30 minutos.</p>
+        ${env.bookingUrl ? "" : '<div><a class="btn btn-outline" href="/#demo" data-cta="thanks-dossier">Solicitar demo privada</a></div>'}
       </div>
 
       ${bookingHtml}

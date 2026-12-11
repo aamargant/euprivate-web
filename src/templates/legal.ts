@@ -10,7 +10,7 @@ function renderLegalShell(title: string, pathname: string, content: string, env:
   });
 
   const body = `${renderHeader(false)}
-  <main>
+  <main id="contenido" tabindex="-1">
     <article class="container section legal-doc">
       <header class="legal-header">
         <h1 class="legal-title">${escapeHtml(title)}</h1>

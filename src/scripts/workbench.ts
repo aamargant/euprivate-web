@@ -32,6 +32,7 @@ export function initWorkbench(root: HTMLElement): void {
   const questionEl = root.querySelector<HTMLElement>("[data-wb-question]");
   const answerEl = root.querySelector<HTMLElement>("[data-wb-answer]");
   const citationsEl = root.querySelector<HTMLUListElement>("[data-wb-citations]");
+  const panel = root.querySelector<HTMLElement>("[data-wb-panel]");
 
   if (tabs.length === 0) return;
 
@@ -42,6 +43,8 @@ export function initWorkbench(root: HTMLElement): void {
     for (const tab of tabs) {
       const selected = tab.dataset["wbTab"] === currentScenario.id;
       tab.setAttribute("aria-selected", selected ? "true" : "false");
+      tab.tabIndex = selected ? 0 : -1;
+      if (selected && panel) panel.setAttribute("aria-labelledby", tab.id);
     }
 
     if (modeLabel) {
@@ -83,22 +86,22 @@ export function initWorkbench(root: HTMLElement): void {
         tdOrig.className = "wb-original";
         tdOrig.textContent = item.original;
 
-        const tdArrow = document.createElement("td");
-        tdArrow.className = "wb-arrow";
-        tdArrow.setAttribute("aria-hidden", "true");
-        tdArrow.textContent = "→";
+        const arrow = document.createElement("span");
+        arrow.className = "wb-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "→";
 
         const tdToken = document.createElement("td");
         const mark = document.createElement("mark");
         mark.className = "pii-token";
         mark.textContent = item.token;
-        tdToken.append(mark);
+        tdToken.append(arrow, mark);
 
         const tdCat = document.createElement("td");
         tdCat.className = "wb-cat";
         tdCat.textContent = item.category;
 
-        row.append(tdOrig, tdArrow, tdToken, tdCat);
+        row.append(tdOrig, tdToken, tdCat);
         mappingsBody.append(row);
       }
     }
@@ -114,16 +117,33 @@ export function initWorkbench(root: HTMLElement): void {
     }
   };
 
+  const select = (tab: HTMLButtonElement, moveFocus: boolean): void => {
+    const match = workbenchScenarios.find((s) => s.id === tab.dataset["wbTab"]);
+    if (!match) return;
+    currentScenario = match;
+    render();
+    if (moveFocus) tab.focus();
+  };
+
   for (const tab of tabs) {
-    tab.addEventListener("click", () => {
-      const targetId = tab.dataset["wbTab"];
-      const match = workbenchScenarios.find((s) => s.id === targetId);
-      if (match) {
-        currentScenario = match;
-        render();
-      }
-    });
+    tab.addEventListener("click", () => select(tab, false));
   }
+
+  // Teclado del patrón de pestañas ARIA: flechas, Inicio y Fin.
+  tabs[0]?.parentElement?.addEventListener("keydown", (event: KeyboardEvent) => {
+    const current = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+    const last = tabs.length - 1;
+    const next =
+      event.key === "ArrowRight" ? (current >= last ? 0 : current + 1)
+      : event.key === "ArrowLeft" ? (current <= 0 ? last : current - 1)
+      : event.key === "Home" ? 0
+      : event.key === "End" ? last
+      : -1;
+    const target = tabs[next];
+    if (!target) return;
+    event.preventDefault();
+    select(target, true);
+  });
 
   modeToggle?.addEventListener("change", () => {
     showModelView = modeToggle.checked;

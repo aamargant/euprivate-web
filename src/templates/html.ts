@@ -1,4 +1,4 @@
-import { company, legalLinks, nav, site } from "../data/site.ts";
+import { company, demoLink, dossierLink, legalLinks, nav, site, type NavLink } from "../data/site.ts";
 
 export interface BuildEnv {
   analyticsSrc?: string;
@@ -42,15 +42,12 @@ export function renderHeader(isHome: boolean): string {
     .map((item) => `<a class="nav-link" href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`)
     .join("");
 
-  const mobileLinksHtml = [
-    ...nav,
-    { label: "Dossier DPO", href: "/#dossier" },
-    ...legalLinks,
-  ]
+  const mobileLinksHtml = [...nav, dossierLink, ...legalLinks]
     .map((item) => `<a class="mobile-nav-link" href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`)
     .join("");
 
-  return `<header class="site-header${isHome ? " site-header--hero" : ""}" data-site-header>
+  return `<a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header${isHome ? " site-header--hero" : ""}" data-site-header>
     <div class="container header-inner">
       <a class="brand-link" href="/" aria-label="EUPrivate, inicio">
         ${renderLogoSvg(26)}
@@ -63,7 +60,7 @@ export function renderHeader(isHome: boolean): string {
       </nav>
 
       <details class="mobile-menu">
-        <summary class="mobile-menu-toggle" aria-label="Abrir menú de navegación">
+        <summary class="mobile-menu-toggle">
           <span>Menú</span>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
             <line x1="4" y1="7" x2="20" y2="7"></line>
@@ -80,11 +77,17 @@ export function renderHeader(isHome: boolean): string {
   </header>`;
 }
 
-export function renderFooter(): string {
-  const linksHtml = legalLinks
+function renderFooterColumn(id: string, title: string, links: readonly NavLink[]): string {
+  const linksHtml = links
     .map((item) => `<a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`)
     .join("");
+  return `<nav class="footer-col" aria-labelledby="${id}">
+        <p class="footer-heading" id="${id}">${escapeHtml(title)}</p>
+        ${linksHtml}
+      </nav>`;
+}
 
+export function renderFooter(): string {
   return `<footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand-block">
@@ -95,10 +98,11 @@ export function renderFooter(): string {
         <p class="footer-meta">${escapeHtml(site.domain)} · <a href="mailto:${escapeHtml(company.contactEmail)}">${escapeHtml(company.contactEmail)}</a></p>
       </div>
 
-      <nav class="footer-nav" aria-label="Legal">
-        ${linksHtml}
-      </nav>
-
+      ${renderFooterColumn("pie-explora", "Explora", nav)}
+      ${renderFooterColumn("pie-evaluacion", "Evalúa EUPrivate", [dossierLink, demoLink])}
+      ${renderFooterColumn("pie-legal", "Legal", legalLinks)}
+    </div>
+    <div class="container footer-bottom">
       <p class="footer-copy">© ${site.year} ${escapeHtml(company.legalName)}</p>
     </div>
   </footer>`;
@@ -155,6 +159,7 @@ export function renderDocumentHead(options: HeadOptions): string {
     ${options.noindex ? '<meta name="robots" content="noindex" />' : ""}
     <link rel="canonical" href="${escapeHtml(canonical)}" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="${escapeHtml(site.name)}" />
     <meta property="og:url" content="${escapeHtml(canonical)}" />
     <meta property="og:title" content="${escapeHtml(options.title)}" />
     ${options.description ? `<meta property="og:description" content="${escapeHtml(options.description)}" />` : ""}

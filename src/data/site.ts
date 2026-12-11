@@ -64,6 +64,12 @@ export const site = {
   /** Ruta pública del dossier técnico de seguridad para DPO (descargado tras el formulario). */
   dossierPdfPath: "/EUPrivate-Dossier-DPO.pdf",
   dossierPdfFilename: "EUPrivate-Dossier-Seguridad-DPO.pdf",
+  /**
+   * SHA-256 de la versión del dossier revisada y aprobada para publicar. `npm run build`
+   * falla mientras esté vacío o si el PDF de public/ cambia después de aprobarlo.
+   * Calcúlalo con: shasum -a 256 public/EUPrivate-Dossier-DPO.pdf
+   */
+  dossierPdfSha256: "",
 } as const;
 
 // TODO: datos reales de la sociedad antes de publicar. `npm run build` falla mientras quede algún "[...]".
@@ -114,6 +120,10 @@ export const nav: readonly NavLink[] = [
   { label: "Seguridad", href: "/#seguridad" },
   { label: "Preguntas", href: "/#preguntas" },
 ];
+
+/** Las dos vías de evaluación: dossier para el DPO y demo. Se repiten en el menú móvil y el pie. */
+export const dossierLink: NavLink = { label: "Dossier para tu DPO", href: "/#dossier" };
+export const demoLink: NavLink = { label: "Solicitar demo", href: "/#demo" };
 
 export const legalLinks: readonly NavLink[] = [
   { label: "Aviso legal", href: "/aviso-legal" },
@@ -184,7 +194,7 @@ export const workbenchScenarios: readonly WorkbenchScenario[] = [
     mappings: [
       { original: "Elena Ruiz", token: "[PERSONA_1]", category: "Nombre y apellidos" },
       { original: "+34 612 345 678", token: "[TELEFONO_1]", category: "Teléfono directo" },
-      { original: "elena.ruiz@ejemplo.eu", token: "[EMAIL_1]", category: "Correo electrónico" },
+      { original: "elena.ruiz@example.com", token: "[EMAIL_1]", category: "Correo electrónico" },
     ],
   },
 ];
@@ -265,14 +275,14 @@ export const deployComparison: readonly DeployComparisonRow[] = [
     sovereignCloud: "Instancia y claves exclusivas por cliente",
   },
   {
-    criterion: "Identidad y accesos",
-    onPremise: "SSO corporativo, MFA y roles internos",
-    sovereignCloud: "SSO corporativo, MFA y roles internos",
+    criterion: "Arranque y coste inicial",
+    onPremise: "Requiere preparar y validar hardware propio",
+    sovereignCloud: "Rápido, sin comprar hardware",
   },
   {
-    criterion: "Llamadas a APIs de IA externas",
-    onPremise: "Ninguna",
-    sovereignCloud: "Ninguna",
+    criterion: "Operación y actualizaciones",
+    onPremise: "A nuestro cargo, en ventanas acordadas con tu equipo de IT",
+    sovereignCloud: "Gestionadas por EUPrivate",
   },
 ];
 
@@ -324,28 +334,20 @@ export const steps: readonly Item[] = [
 
 export const securityPoints: readonly Item[] = [
   {
-    title: "Datos en la UE",
-    text: "Sin transferencias internacionales de datos, registros ni soporte fuera del Espacio Económico Europeo.",
+    title: "Datos y proveedores en la UE",
+    text: "Sin transferencias internacionales de datos, registros ni soporte fuera del EEE. Somos una sociedad española sujeta al RGPD y a la LOPDGDD; los proveedores figuran en la política de privacidad.",
   },
   {
     title: "Contrato de encargo",
     text: "Acuerdo de tratamiento conforme al artículo 28 del RGPD formalizado con cada cliente.",
   },
   {
-    title: "Cifrado con claves propias",
-    text: "Cifrado en tránsito y en reposo, con claves dedicadas para cada organización.",
-  },
-  {
-    title: "Acceso controlado",
-    text: "SSO, MFA y control de acceso por roles. Nuestro acceso de soporte es temporal y queda registrado.",
-  },
-  {
-    title: "Seudonimización previa",
-    text: "Los datos personales se sustituyen por etiquetas antes de que el modelo local procese la consulta.",
+    title: "Cifrado y acceso controlado",
+    text: "Cifrado en tránsito y en reposo con claves dedicadas para cada organización. SSO, MFA y roles; nuestro acceso de soporte es temporal y queda registrado.",
   },
   {
     title: "Sin entrenamiento con tus datos",
-    text: "Tus documentos y consultas nunca se utilizan para entrenar ni ajustar ningún modelo externo.",
+    text: "Tus documentos y consultas no se utilizan para entrenar ni ajustar ningún modelo, propio ni de terceros.",
   },
 ];
 
@@ -366,26 +368,6 @@ export const dueDiligenceAreas: readonly Item[] = [
   {
     title: "Seguridad, continuidad y soporte",
     text: "MFA, cifrado, auditoría, copias de seguridad, dimensionamiento y protocolo de soporte registrado.",
-  },
-];
-
-/** Hechos verificables que sustituyen a la prueba social mientras no haya clientes publicables. */
-export const transparency: readonly Item[] = [
-  {
-    title: "Empresa europea",
-    text: "Sociedad española, sujeta al RGPD y a la LOPDGDD. Puedes consultar nuestros datos registrales en el aviso legal.",
-  },
-  {
-    title: "Proveedores en la UE",
-    text: "Todos los proveedores que tratan datos están en la UE. La lista completa figura en la política de privacidad.",
-  },
-  {
-    title: "Tecnología abierta",
-    text: "Modelos open source ejecutados en tu entorno, sin llamadas a APIs de IA externas.",
-  },
-  {
-    title: "Documentación por adelantado",
-    text: "Arquitectura, medidas de seguridad y modelo de contrato de encargo disponibles antes de la primera reunión.",
   },
 ];
 

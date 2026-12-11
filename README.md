@@ -7,13 +7,18 @@ Sitio web estático de **EUPrivate** (`euprivate.eu`), construido con **Vite y T
 ```sh
 npm install
 cp .env.example .env      # y rellena las variables
-npm run dev               # servidor local en http://localhost:5173
+npm run dev               # servidor local en http://127.0.0.1:5173
 npm run check             # comprobación estricta de TypeScript
 npm run build             # check + build estático en dist/
 npm run preview           # previsualiza dist/ en local
 ```
 
-`npm run build` **falla a propósito** mientras `company` o `processors` en `src/data/site.ts` contengan marcadores `[...]`, para evitar publicar textos legales de borrador. `npm run dev` funciona normalmente durante el desarrollo.
+`npm run build` **falla a propósito** mientras:
+
+- `company` o `processors` en `src/data/site.ts` contengan marcadores `[...]`, para evitar publicar textos legales de borrador;
+- el dossier `public/EUPrivate-Dossier-DPO.pdf` no esté aprobado: hay que anotar su SHA-256 en `site.dossierPdfSha256` (`shasum -a 256 public/EUPrivate-Dossier-DPO.pdf`). Si el PDF cambia después, el build vuelve a fallar hasta aprobar la nueva versión.
+
+`npm run dev` funciona normalmente durante el desarrollo. Usa `127.0.0.1` en lugar de `localhost` si otro proyecto local ocupa el puerto 5173 en IPv6.
 
 ## Variables de entorno
 
@@ -32,21 +37,32 @@ gracias/index.html          Confirmación post-envío (?tipo=demo|dossier)
 aviso-legal/index.html      Aviso legal (LSSI-CE art. 10)
 privacidad/index.html       Política de privacidad (RGPD arts. 13-14)
 cookies/index.html          Declaración sin cookies (LSSI-CE art. 22.2)
-vite.config.ts              Plugin estático multipágina y guardia de build
+vite.config.ts              Plugin estático multipágina y guardias de build (marcadores y dossier)
 src/
   data/site.ts              Textos, escenarios interactivos, sociedad, proveedores y plazos
-  templates/                Plantillas tipadas (home, legal, gracias, cabecera/pie)
+  templates/                Plantillas tipadas (home, legal, gracias; cabecera, pie y consentimiento en html.ts)
   build/render.ts           Resolución y renderizado de páginas en tiempo de build/dev
-  scripts/workbench.ts      Simulador interactivo de seudonimización previa
-  scripts/demo-form.ts      Validación y envío de formularios (demo y dossier)
+  scripts/cipher-flow.ts    Animación WebGL del hero (documentos → rendija → malla); sin dependencias
+  scripts/workbench.ts      Simulador interactivo de seudonimización previa (pestañas ARIA)
+  scripts/demo-form.ts      Validación con mensajes por campo y envío de formularios (demo y dossier)
   scripts/gracias.ts        Variantes de /gracias y evento booking_click
   scripts/main.ts           Inicialización global, cabecera y seguimiento CTA
   lib/analytics.ts          track(): Plausible/Umami sin cookies
   styles/global.css         Estilos y tokens de diseño
 public/
   fonts/                    woff2 autoalojadas + licencias OFL
-  favicon.svg, logo.png, og.png, robots.txt
+  EUPrivate-Dossier-DPO.pdf Dossier para DPO (solo se publica la versión aprobada)
+  favicon.svg, logo.png, og.png, robots.txt, sitemap.xml
 ```
+
+El hero es una escena partida por la rendija de la animación, al estilo de prelude.so: titular a la izquierda de la línea; texto y botones (en píldora) a la derecha; por debajo de 1024 px, una columna centrada con un botón a cada lado de la línea. El lienzo ocupa toda la escena (`.hero-scene`) por detrás del texto, con la rendija en el centro exacto, y la cinta cruza la línea justo por debajo del texto (`[data-cipher-anchor]`). Mantén las dos columnas simétricas respecto al centro.
+
+La animación compila sus shaders en segundo plano (`KHR_parallel_shader_compile`) y arranca después del primer pintado. Sin GPU utilizable (WebGL por software) o con `prefers-reduced-motion` muestra un único fotograma fijo.
+
+Nitidez de la malla, ajustada midiendo frente a prelude.so:
+- El lienzo se pinta a 1,5× los px CSS, como la referencia. A 2× bajaba a 49 fps en un M3 Pro.
+- El lado derecho usa una malla con menos halo (canal `B`, `MESH_GLOW`); el halo completo aclaraba el fondo entre hebras y la emborronaba.
+- Las celdas de glifos y "+" miden píxeles enteros.
 
 ## Formularios
 
@@ -64,6 +80,7 @@ Los dos formularios envían un `POST` con JSON a `PUBLIC_FORM_ENDPOINT`. El webh
 - Tras un envío correcto se redirige a `/gracias?tipo=demo|dossier`.
 - El campo oculto `website` es un honeypot: si viene relleno, se redirige sin enviar nada.
 - Si el endpoint está en otro dominio, debe permitir CORS desde `https://euprivate.eu`.
+- Los errores se muestran junto a cada campo (`aria-invalid` + `aria-describedby`) y el foco va al primero. `area` no tiene valor por defecto: hay que elegirla.
 
 ## Medición
 
@@ -79,7 +96,7 @@ docker compose up -d --build    # reconstruye y publica; las PUBLIC_* se leen de
 
 DNS en Namecheap (Advanced DNS): registro `A` `@` → IP del VPS y `CNAME` `www` → `euprivate.eu`.
 
-`docker-compose.yml` pasa `ALLOW_PLACEHOLDERS=1` para poder publicar con los marcadores `[...]` de `site.ts`; hay que quitarlo en cuanto estén los datos reales.
+`docker-compose.yml` pasa `ALLOW_PLACEHOLDERS=1` para poder publicar en borrador con los marcadores `[...]` de `site.ts` y el dossier pendiente de aprobación; hay que quitarlo en cuanto estén los datos reales y el dossier aprobado.
 
 ## Pendiente antes de publicar
 
@@ -92,14 +109,19 @@ DNS en Namecheap (Advanced DNS): registro `A` `@` → IP del VPS y `CNAME` `www`
 **Afirmaciones de la web que deben ser ciertas** (si alguna no lo es todavía, suavízala en `site.ts`)
 - [ ] "Nada sale de tu perímetro" / "sin llamadas a APIs de IA externas"
 - [ ] "Sin transferencias internacionales de datos, registros ni soporte"
-- [ ] "Cifrado en tránsito y en reposo, con claves propias para cada cliente"
+- [ ] "Cifrado en tránsito y en reposo con claves dedicadas para cada organización"
 - [ ] "Contrato de encargo conforme al art. 28 del RGPD con cada cliente" (tener la plantilla lista)
 - [ ] "SSO, MFA y roles" y "acceso de soporte temporal y registrado"
-- [ ] "Tus documentos no se usan para entrenar ningún modelo"
+- [ ] "Tus documentos y consultas no se utilizan para entrenar ni ajustar ningún modelo, propio ni de terceros"
 - [ ] "Te respondemos en 1 día laborable" (`nextSteps`)
+- [ ] "Una instancia dedicada por cliente, nunca compartida" e "Instalación, actualización y mantenimiento a nuestro cargo"
+- [ ] Tabla de despliegue: on-premise "operación y actualizaciones a nuestro cargo, en ventanas acordadas con tu equipo de IT"; nube soberana "arranque rápido, sin comprar hardware"
+- [ ] "Validar resultados en semanas" (sección de despliegue) y "la página exacta" de cada cita
+- [ ] Dossier PDF: TLS 1.3, AES-256, SAML 2.0/OpenID Connect, acceso *break-glass*, RPO/RTO por contrato, notificación de brechas en la ventana de 72 h, piloto de 4 semanas y "el sistema indica que no consta en lugar de inventar"
+- [ ] No usar certificaciones (ISO 27001, ENS, SOC 2…) salvo que se nombre al proveedor certificado y pueda acreditarse
 
 **Fuera del código**
-- [ ] Dossier de seguridad en PDF: arquitectura, medidas, subencargados, plantilla de contrato de encargo y apoyo a la EIPD
+- [ ] Dossier de seguridad en PDF: completar los marcadores `[...]` (págs. 7-8), quitar la "Nota de edición" de la pág. 7, cambiar `carlos.mendez@ejemplo.eu` (pág. 4) por un dominio reservado (`example.com`), revisarlo con el asesor y anotar su SHA-256 en `site.dossierPdfSha256`
 - [ ] Flujo n8n: rama por `tipo` (enviar el dossier por email), guardar `comunicaciones`, borrar leads al cumplir el plazo de conservación
 - [ ] Cal.com autoalojado en la UE y `PUBLIC_BOOKING_URL`
 - [ ] Plausible/Umami y variables `PUBLIC_ANALYTICS_*`
