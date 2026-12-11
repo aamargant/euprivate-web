@@ -115,6 +115,12 @@ export function initWorkbench(root: HTMLElement): void {
         citationsEl.append(li);
       }
     }
+
+    if (panel) {
+      panel.classList.remove("wb-pulse");
+      void panel.offsetWidth;
+      panel.classList.add("wb-pulse");
+    }
   };
 
   const select = (tab: HTMLButtonElement, moveFocus: boolean): void => {

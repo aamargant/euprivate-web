@@ -202,62 +202,62 @@ export const workbenchScenarios: readonly WorkbenchScenario[] = [
 export const problems: readonly Item[] = [
   {
     title: "Herramientas públicas",
-    text: "Los documentos se procesan en servidores de terceros, a menudo fuera de la UE y fuera de tu control normativo.",
+    text: "Tus documentos viajan a servidores de terceros, fuera de tu control normativo.",
   },
   {
     title: "Prohibir la IA",
-    text: "Los equipos acaban usándola por su cuenta, sin políticas internas, sin registros de auditoría y sin protección de datos.",
+    text: "Los equipos la usan igualmente por su cuenta, sin auditoría ni protección de datos.",
   },
   {
-    title: "EUPrivate",
-    text: "La productividad de la IA dentro de tu perímetro, con los datos personales seudonimizados desde el primer documento.",
+    title: "Con EUPrivate",
+    text: "Productividad de IA en tu perímetro, con datos personales seudonimizados antes del modelo.",
   },
 ];
 
 export const features: readonly Item[] = [
   {
     title: "Chat privado con citas",
-    text: "Pregunta a tus documentos en lenguaje natural. Cada respuesta indica el documento y la página exacta de donde sale.",
-  },
-  {
-    title: "Cuaderno documental",
-    text: "Agrupa contratos, políticas o expedientes por proyecto y obtén resúmenes, comparativas y respuestas sobre el conjunto.",
+    text: "Consulta tus documentos en lenguaje natural. Cada respuesta señala el archivo y la página exacta.",
   },
   {
     title: "Seudonimización RGPD",
-    text: "Nombres, DNI, IBAN, direcciones y otros datos personales se sustituyen por etiquetas antes de que el modelo los procese.",
+    text: "Nombres, DNI, IBAN y direcciones se sustituyen por etiquetas antes de llegar al modelo local.",
+  },
+  {
+    title: "Cuaderno documental",
+    text: "Agrupa contratos, políticas o expedientes por proyecto para resumir y comparar al instante.",
   },
   {
     title: "Permisos por equipo",
-    text: "Inicio de sesión con el SSO de tu empresa y MFA. Cada equipo accede únicamente a sus propias colecciones documentales.",
+    text: "SSO corporativo y MFA para que cada departamento acceda solo a sus colecciones.",
   },
   {
     title: "Registro de auditoría",
-    text: "Quién accedió, qué consultó y cuándo, almacenado de forma trazable dentro de tu propio entorno.",
+    text: "Trazabilidad completa de accesos y consultas dentro de tu propio entorno.",
   },
   {
     title: "Modelos open source en local",
-    text: "Modelos abiertos ejecutados en tu infraestructura, sin llamadas a APIs de IA externas ni cesión de datos.",
+    text: "Ejecutados en tu infraestructura, sin llamadas a APIs externas ni entrenamiento con tus datos.",
   },
 ];
 
 export const deployOptions: readonly DeployOption[] = [
   {
     title: "On-premise",
-    text: "En hardware dedicado en tus instalaciones. Máximo control: los documentos nunca salen de tu red corporativa.",
+    text: "Hardware dedicado en tus instalaciones. Tus documentos nunca salen de tu red corporativa.",
     bullets: [
-      "Integración directa con tu red y tu directorio corporativo",
+      "Integración directa con tu red y directorio",
       "Sin dependencia de proveedores cloud externos",
-      "Instalación, actualización y mantenimiento a nuestro cargo",
+      "Instalación y mantenimiento a nuestro cargo",
     ],
   },
   {
     title: "Nube soberana europea",
-    text: "Un nodo aislado y dedicado en exclusiva a tu empresa, en un proveedor europeo. Sin hardware que comprar ni mantener.",
+    text: "Nodo aislado y exclusivo para tu empresa en la UE. Empieza en semanas sin comprar hardware.",
     bullets: [
-      "Una instancia dedicada por cliente, nunca compartida",
-      "Datos alojados y procesados íntegramente en la UE",
-      "Puesta en marcha ágil para empezar con un piloto acotado",
+      "Instancia y claves dedicadas, nunca compartidas",
+      "Alojamiento y procesamiento íntegro en la UE",
+      "Arranque rápido para validar con un piloto acotado",
     ],
     featured: true,
   },
@@ -266,22 +266,22 @@ export const deployOptions: readonly DeployOption[] = [
 export const deployComparison: readonly DeployComparisonRow[] = [
   {
     criterion: "Ubicación de los documentos",
-    onPremise: "Servidores físicos dentro de tu red",
+    onPremise: "Servidores físicos en tu red",
     sovereignCloud: "Nodo dedicado y aislado en la UE",
   },
   {
     criterion: "Aislamiento entre clientes",
     onPremise: "Físico en tus instalaciones",
-    sovereignCloud: "Instancia y claves exclusivas por cliente",
+    sovereignCloud: "Instancia y claves exclusivas",
   },
   {
     criterion: "Arranque y coste inicial",
-    onPremise: "Requiere preparar y validar hardware propio",
+    onPremise: "Requiere preparar hardware propio",
     sovereignCloud: "Rápido, sin comprar hardware",
   },
   {
     criterion: "Operación y actualizaciones",
-    onPremise: "A nuestro cargo, en ventanas acordadas con tu equipo de IT",
+    onPremise: "A nuestro cargo, en ventanas acordadas",
     sovereignCloud: "Gestionadas por EUPrivate",
   },
 ];
@@ -289,65 +289,65 @@ export const deployComparison: readonly DeployComparisonRow[] = [
 export const audiences: readonly AudienceDetail[] = [
   {
     title: "Legal",
-    text: "Revisión de contratos, búsqueda de cláusulas de riesgo y consulta trazable de expedientes.",
-    documents: "Contratos marco, anexos, expedientes y actas",
-    protectedData: "Firmantes, DNI, domicilios y datos bancarios",
+    text: "Revisión de contratos, detección de cláusulas de riesgo y consulta trazable de expedientes.",
+    documents: "Contratos marco, anexos, expedientes, actas",
+    protectedData: "Firmantes, DNI, domicilios, IBAN",
   },
   {
     title: "Recursos humanos",
-    text: "Nóminas, convenios colectivos, políticas internas y respuestas coherentes a la plantilla.",
-    documents: "Convenios, anexos laborales y políticas internas",
-    protectedData: "Nombres, afiliación, direcciones y salarios",
+    text: "Convenios, políticas internas y consultas de plantilla con datos sensibles protegidos.",
+    documents: "Convenios, anexos laborales, políticas internas",
+    protectedData: "Nombres, NAF, direcciones, salarios",
   },
   {
     title: "Finanzas",
-    text: "Análisis de informes, revisión de facturas y preparación de documentación de auditoría.",
-    documents: "Informes financieros, facturas y auditorías",
-    protectedData: "IBAN, NIF, proveedores y datos fiscales",
+    text: "Análisis de informes, control de facturas y preparación de documentación de auditoría.",
+    documents: "Informes financieros, facturas, auditorías",
+    protectedData: "IBAN, NIF, proveedores, datos fiscales",
   },
   {
     title: "Operaciones",
-    text: "Procedimientos, manuales técnicos y conocimiento interno, consultables al instante por cada equipo.",
-    documents: "Manuales, protocolos SLA e incidencias",
-    protectedData: "Contactos de clientes, teléfonos y correos",
+    text: "Manuales técnicos, protocolos SLA e incidencias consultables al instante por cada turno.",
+    documents: "Manuales, protocolos SLA, incidencias",
+    protectedData: "Contactos, teléfonos, correos",
   },
 ];
 
 export const steps: readonly Item[] = [
   {
     title: "Diagnóstico",
-    text: "Entendemos tus casos de uso, tus colecciones documentales y tus requisitos de seguridad y cumplimiento.",
+    text: "Definimos casos de uso, colecciones documentales y requisitos de seguridad.",
   },
   {
     title: "Piloto acotado",
-    text: "Un equipo, un conjunto definido de documentos y objetivos medibles acordados antes de escalar.",
+    text: "Un equipo, documentos concretos y métricas acordadas antes de escalar.",
   },
   {
     title: "Despliegue",
-    text: "Instalamos la plataforma en tu infraestructura o en tu nodo europeo y la conectamos a tu SSO.",
+    text: "Instalamos en tu red o nodo europeo y conectamos con tu SSO.",
   },
   {
     title: "Soporte continuo",
-    text: "Actualizaciones de modelos y seguridad, mantenimiento operativo y acompañamiento a tus equipos.",
+    text: "Actualizaciones de modelos y seguridad con acompañamiento al equipo.",
   },
 ];
 
 export const securityPoints: readonly Item[] = [
   {
     title: "Datos y proveedores en la UE",
-    text: "Sin transferencias internacionales de datos, registros ni soporte fuera del EEE. Somos una sociedad española sujeta al RGPD y a la LOPDGDD; los proveedores figuran en la política de privacidad.",
+    text: "Sin transferencias fuera del EEE. Sociedad española sujeta al RGPD y LOPDGDD; subencargados públicos en privacidad.",
   },
   {
-    title: "Contrato de encargo",
-    text: "Acuerdo de tratamiento conforme al artículo 28 del RGPD formalizado con cada cliente.",
+    title: "Contrato de encargo (Art. 28 DPA)",
+    text: "Acuerdo formal de tratamiento conforme al RGPD con cada organización.",
   },
   {
     title: "Cifrado y acceso controlado",
-    text: "Cifrado en tránsito y en reposo con claves dedicadas para cada organización. SSO, MFA y roles; nuestro acceso de soporte es temporal y queda registrado.",
+    text: "Cifrado en tránsito y reposo con claves propias, SSO, MFA y soporte temporal registrado.",
   },
   {
-    title: "Sin entrenamiento con tus datos",
-    text: "Tus documentos y consultas no se utilizan para entrenar ni ajustar ningún modelo, propio ni de terceros.",
+    title: "Cero entrenamiento con tus datos",
+    text: "Tus documentos y consultas jamás entrenan ni ajustan modelos propios ni de terceros.",
   },
 ];
 
@@ -355,19 +355,19 @@ export const securityPoints: readonly Item[] = [
 export const dueDiligenceAreas: readonly Item[] = [
   {
     title: "IA privada y soberanía",
-    text: "Detalle de modelos open source, ausencia de dependencias externas, alojamiento y límites de aislamiento.",
+    text: "Modelos open source, cero APIs externas, ubicación y aislamiento.",
   },
   {
     title: "RAG documental y permisos",
-    text: "Trazabilidad de citas por página, segregación de cuadernos por departamento y control de acceso.",
+    text: "Citas exactas por página, cuadernos por equipo y control de acceso.",
   },
   {
-    title: "Seudonimización y riesgo residual",
-    text: "Criterios de sustitución de datos personales, alcance RGPD y manejo de correspondencias en tu perímetro.",
+    title: "Seudonimización RGPD",
+    text: "Criterios de sustitución, riesgo residual y correspondencias en local.",
   },
   {
-    title: "Seguridad, continuidad y soporte",
-    text: "MFA, cifrado, auditoría, copias de seguridad, dimensionamiento y protocolo de soporte registrado.",
+    title: "Seguridad y continuidad",
+    text: "MFA, cifrado, auditoría, copias de seguridad y soporte registrado.",
   },
 ];
 
