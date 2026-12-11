@@ -281,7 +281,7 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
       const mark = isHighlight
         ? `<span class="statement-mark statement-mark--ok" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>`
         : `<span class="statement-mark statement-mark--risk" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></span>`;
-      return `<article class="statement-card${isHighlight ? " statement-card--featured" : ""}" style="--stagger:${index}"${isHighlight ? " data-spotlight" : ""} data-reveal>
+      return `<article class="statement-card${isHighlight ? " statement-card--featured" : ""}" style="--stagger:${index}" data-reveal>
         <div class="statement-head">
           ${mark}
           <h3>${escapeHtml(item.title)}</h3>
@@ -308,7 +308,7 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
 
   const deployCardsHtml = deployOptions
     .map(
-      (opt, index) => `<article class="deploy-panel${opt.featured ? " deploy-panel--featured" : ""}" style="--stagger:${index}"${opt.featured ? " data-spotlight" : ""} data-reveal>
+      (opt, index) => `<article class="deploy-panel${opt.featured ? " deploy-panel--featured" : ""}" style="--stagger:${index}" data-reveal>
         <div class="deploy-head">
           <h3>${escapeHtml(opt.title)}</h3>
           ${opt.featured ? '<span class="deploy-note">Opción más ágil para iniciar piloto</span>' : '<span class="deploy-note">Máximo aislamiento físico</span>'}
@@ -365,7 +365,7 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
 
   const securityHtml = securityPoints
     .map(
-      (point, index) => `<article class="vault-item" style="--stagger:${index}" data-spotlight data-reveal>
+      (point, index) => `<article class="vault-item" style="--stagger:${index}" data-reveal>
         <span class="vault-icon" aria-hidden="true">${SECURITY_ICONS[index] ?? ""}</span>
         <h3>${escapeHtml(point.title)}</h3>
         <p>${escapeHtml(point.text)}</p>
