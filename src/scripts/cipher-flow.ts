@@ -40,23 +40,23 @@ interface SceneProfile {
 }
 
 const DESKTOP_PROFILE: SceneProfile = {
-  artAspect: 2.12,
-  amplitude: 0.46,
-  glyphCell: 0.0222,
-  markCell: 0.0086,
-  glyphGain: 0.98,
-  markGain: 1.38,
-  focalGap: 0.19,
+  artAspect: 1440 / 819,
+  amplitude: 0.5,
+  glyphCell: 0.0203,
+  markCell: 0.00815,
+  glyphGain: 0.96,
+  markGain: 1.386,
+  focalGap: 0.16,
 };
 
 const MOBILE_PROFILE: SceneProfile = {
-  artAspect: 0.68,
-  amplitude: 0.28,
-  glyphCell: 0.0134,
+  artAspect: 0.6,
+  amplitude: 0.3,
+  glyphCell: 0.0123,
   markCell: 0.0086,
   glyphGain: 1.44,
-  markGain: 0.9,
-  focalGap: 0.12,
+  markGain: 0.873,
+  focalGap: 0.115,
 };
 
 const MOBILE_MAX_WIDTH = 575;
@@ -507,9 +507,7 @@ function computeLayout(canvas: HTMLCanvasElement, renderScale: number): Layout {
   const height = Math.max(1, Math.round(cssHeight * renderScale));
   const scale = width / cssWidth;
 
-  const rawArtHeightCss = cssWidth / profile.artAspect;
-  // En pantallas panorámicas acotamos el alto del artboard al del lienzo para que la malla no se acerque.
-  const artHeightCss = cssWidth > MOBILE_MAX_WIDTH ? Math.min(rawArtHeightCss, cssHeight * 0.94) : rawArtHeightCss;
+  const artHeightCss = cssWidth / profile.artAspect;
   const focalInCanvas = focalPosition(canvas, rect, cssHeight, profile.focalGap * artHeightCss);
   const windowTopCss = FOCAL_FROM_TOP * artHeightCss - focalInCanvas * cssHeight;
   const artHeight = artHeightCss * scale;

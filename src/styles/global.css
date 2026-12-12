@@ -566,60 +566,59 @@ html.js-motion [data-reveal].is-visible:not(.is-settled) {
   z-index: 1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: 52px;
+  column-gap: 40px;
   align-items: start;
-  padding-top: clamp(28px, 3.6vw, 52px);
+  padding-top: clamp(36px, min(5.5vw, 9.5vh), 96px);
 }
 
-/* Izquierda: antetítulo y titular compactos alineados contra la línea. */
+/* Izquierda: antetítulo y titular alineados contra la línea (misma escala que prelude.so). */
 .hero-split-left {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 10px;
+  gap: 14px;
   text-align: right;
 }
 
-/* Derecha: texto compacto y botones en píldora, arrancando desde la línea. */
+/* Derecha: texto y botones en píldora, arrancando desde la línea. */
 .hero-split-right {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 16px;
+  gap: 18px;
 }
 
 .hero-eyebrow,
 .hero-slashes {
-  font-size: 0.8125rem;
-  line-height: 1.5;
+  font-size: 1rem;
+  line-height: 1.4;
 }
 
 .hero-eyebrow {
-  font-weight: 500;
-  color: var(--navy-muted);
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .hero-slashes {
-  color: rgba(206, 243, 74, 0.62);
+  color: rgba(206, 243, 74, 0.68);
   letter-spacing: 0.06em;
   user-select: none;
 }
 
 .hero-title {
   color: #ffffff;
-  font-size: clamp(1.75rem, 2.55vw, 2.45rem);
-  font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.032em;
+  font-size: clamp(2.15rem, 3.333vw, 3rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
   text-wrap: balance;
-  max-width: 22ch;
 }
 
 .hero-sub {
   color: var(--navy-muted);
-  font-size: 0.9375rem;
-  line-height: 1.54;
-  max-width: 40ch;
+  font-size: 1rem;
+  line-height: 1.42;
+  max-width: 450px;
 }
 
 .hero-sub strong {
@@ -630,14 +629,16 @@ html.js-motion [data-reveal].is-visible:not(.is-settled) {
 .hero-ctas {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 14px;
 }
 
-/* Botones en píldora compactos como prelude.so. */
+/* Botones en píldora, misma altura (40 px) y escala que prelude.so. */
 .hero-ctas .btn {
   border-radius: 999px;
-  font-size: 0.875rem;
-  padding: 9px 17px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  min-height: 40px;
+  padding: 6px 19px;
 }
 
 /* El secundario lleva fondo opaco para que la línea de la rendija no lo atraviese. */
@@ -668,8 +669,9 @@ html.js-motion [data-reveal].is-visible:not(.is-settled) {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
-  font-size: 0.75rem;
+  gap: 12px;
+  font-size: 0.8125rem;
+  line-height: 1.3;
   font-weight: 500;
   color: var(--lime);
 }
@@ -678,11 +680,11 @@ html.js-motion [data-reveal].is-visible:not(.is-settled) {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 12px 5px 9px;
-  border: 1px solid var(--lime-line);
+  padding: 5px 11px 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
-  background: var(--lime-fill);
-  backdrop-filter: blur(8px);
+  background: rgba(36, 93, 0, 0.2);
+  backdrop-filter: blur(10px);
   white-space: nowrap;
 }
 
