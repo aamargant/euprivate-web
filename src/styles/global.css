@@ -564,9 +564,10 @@ html.js-motion [data-reveal].is-visible:not(.is-settled) {
 .hero-split {
   position: relative;
   z-index: 1;
+  max-width: 1340px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  column-gap: 40px;
+  column-gap: 36px;
   align-items: start;
   padding-top: clamp(36px, min(5.5vw, 9.5vh), 96px);
 }
@@ -611,7 +612,7 @@ html.js-motion [data-reveal].is-visible:not(.is-settled) {
   font-weight: 600;
   line-height: 1.06;
   letter-spacing: -0.025em;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .hero-sub {
