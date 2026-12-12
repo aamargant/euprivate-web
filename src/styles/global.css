@@ -649,35 +649,13 @@ html.js-motion [data-reveal].is-visible:not(.is-settled) {
   background-color: #162033;
 }
 
-/* Espacio reservado para la cinta: crece para anclar leyenda y sellos al borde inferior de la primera pantalla. */
+/* Espacio reservado para la cinta: crece para anclar los sellos al borde inferior de la primera pantalla. */
 .hero-ribbon-space {
   flex: 1 0 auto;
   min-height: clamp(230px, 24vh, 340px);
 }
 
-.hero-cipher-legend {
-  position: relative;
-  z-index: 1;
-  padding-bottom: 4px;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 16px;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--navy-muted);
-}
-
-.hero-cipher-legend-mid {
-  color: var(--lime);
-  text-align: center;
-}
-
-.hero-cipher-legend-right {
-  text-align: right;
-}
-
-/* Sellos verificables visibles al abrir la pantalla, inspirados en prelude.so. */
+/* Sellos verificables visibles al abrir la pantalla, compactos como en prelude.so. */
 .hero-trust-wrap {
   position: relative;
   z-index: 1;
@@ -685,13 +663,13 @@ html.js-motion [data-reveal].is-visible:not(.is-settled) {
 
 .hero-trust-strip {
   list-style: none;
-  margin: 16px 0 4px;
+  margin: 12px 0 4px;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
-  font-size: 0.8125rem;
+  gap: 8px;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--lime);
 }
@@ -699,8 +677,8 @@ html.js-motion [data-reveal].is-visible:not(.is-settled) {
 .hero-trust-strip li {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 14px 6px 11px;
+  gap: 6px;
+  padding: 5px 12px 5px 9px;
   border: 1px solid var(--lime-line);
   border-radius: 999px;
   background: var(--lime-fill);
@@ -967,6 +945,28 @@ html.js-motion [data-reveal].is-visible:not(.is-settled) {
 
 .wb-table tr:last-child td {
   border-bottom: 0;
+}
+
+.wb-doc-name {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.wb-doc-pages {
+  color: var(--navy-muted);
+  white-space: nowrap;
+}
+
+.wb-doc-access {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(206, 243, 74, 0.12);
+  border: 1px solid rgba(206, 243, 74, 0.26);
+  color: var(--lime);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .wb-original {
@@ -1381,17 +1381,16 @@ html.js-motion [data-reveal].is-visible:not(.is-settled) {
   border-radius: 6px;
 }
 
-.bento-preview--pii {
+.bento-preview--infra {
   background: var(--navy);
   border: 1px solid var(--border-dark);
   justify-content: flex-start;
   gap: 10px;
 }
 
-.bento-raw {
-  color: #fcd34d;
-  text-decoration: line-through;
-  text-decoration-color: rgba(245, 158, 11, 0.6);
+.bento-infra-node {
+  color: var(--navy-text);
+  font-weight: 500;
 }
 
 .bento-arrow {
@@ -2485,18 +2484,9 @@ html.js-motion .timeline-grid:not(.is-visible)::before {
     min-height: 210px;
   }
 
-  .hero-cipher-legend {
-    margin-top: 4px;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .hero-cipher-legend-mid {
-    display: none;
-  }
-
   .hero-trust-strip {
-    gap: 8px;
-    margin: 14px 0 0;
+    gap: 6px;
+    margin: 12px 0 0;
   }
 
   .hero-title {
@@ -2588,11 +2578,34 @@ html.js-motion .timeline-grid:not(.is-visible)::before {
     display: none;
   }
 
-  .wb-table td:last-child {
+  .wb-table td:last-child:has(.wb-cat),
+  .wb-table td.wb-cat {
     display: none;
   }
 
-  .wb-original {
+  .wb-doc-name {
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.wb-doc-pages {
+  color: var(--navy-muted);
+  white-space: nowrap;
+}
+
+.wb-doc-access {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(206, 243, 74, 0.12);
+  border: 1px solid rgba(206, 243, 74, 0.26);
+  color: var(--lime);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.wb-original {
     font-size: var(--text-sm);
     word-break: break-word;
   }

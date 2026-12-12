@@ -25,21 +25,21 @@ import {
 } from "./html.ts";
 
 const FEATURE_ICONS: readonly string[] = [
-  // 0: Chat privado con citas
+  // 0: Despliegue en tu infraestructura
+  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="7" rx="2"></rect><rect x="2" y="14" width="20" height="7" rx="2"></rect><line x1="6" y1="6.5" x2="6.01" y2="6.5"></line><line x1="6" y1="17.5" x2="6.01" y2="17.5"></line></svg>`,
+  // 1: Chat privado con citas
   `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="13" x2="13" y2="13"></line></svg>`,
-  // 1: Seudonimización RGPD
-  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`,
   // 2: Cuaderno documental
   `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>`,
   // 3: Permisos por equipo
   `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`,
   // 4: Registro de auditoría
   `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="15" x2="15" y2="15"></line><line x1="9" y1="11" x2="12" y2="11"></line></svg>`,
-  // 5: Modelos open source en local
-  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="7" rx="2"></rect><rect x="2" y="14" width="20" height="7" rx="2"></rect><line x1="6" y1="6.5" x2="6.01" y2="6.5"></line><line x1="6" y1="17.5" x2="6.01" y2="17.5"></line></svg>`,
+  // 5: Seudonimización previa (opcional)
+  `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>`,
 ];
 
-const FEATURE_TONES: readonly string[] = ["cobalt", "emerald", "obsidian", "cobalt", "amber", "emerald"];
+const FEATURE_TONES: readonly string[] = ["emerald", "cobalt", "obsidian", "cobalt", "amber", "emerald"];
 
 const SECURITY_ICONS: readonly string[] = [
   `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="20" cy="12" r="1.3"></circle><circle cx="18.93" cy="16" r="1.3"></circle><circle cx="16" cy="18.93" r="1.3"></circle><circle cx="12" cy="20" r="1.3"></circle><circle cx="8" cy="18.93" r="1.3"></circle><circle cx="5.07" cy="16" r="1.3"></circle><circle cx="4" cy="12" r="1.3"></circle><circle cx="5.07" cy="8" r="1.3"></circle><circle cx="8" cy="5.07" r="1.3"></circle><circle cx="12" cy="4" r="1.3"></circle><circle cx="16" cy="5.07" r="1.3"></circle><circle cx="18.93" cy="8" r="1.3"></circle></svg>`,
@@ -60,12 +60,12 @@ function renderWorkbench(): string {
     })
     .join("");
 
-  const mappingsHtml = initial.mappings
+  const docsHtml = initial.documents
     .map(
-      (item) => `<tr>
-        <td class="wb-original">${escapeHtml(item.original)}</td>
-        <td><span class="wb-arrow" aria-hidden="true">→</span><mark class="pii-token">${escapeHtml(item.token)}</mark></td>
-        <td class="wb-cat">${escapeHtml(item.category)}</td>
+      (doc) => `<tr>
+        <td class="wb-doc-name">${escapeHtml(doc.name)}</td>
+        <td class="wb-doc-pages">${escapeHtml(doc.pages)}</td>
+        <td><span class="wb-doc-access">${escapeHtml(doc.access)}</span></td>
       </tr>`,
     )
     .join("");
@@ -74,57 +74,57 @@ function renderWorkbench(): string {
     .map((cite) => `<li class="wb-citation">${escapeHtml(cite)}</li>`)
     .join("");
 
-  return `<div class="workbench" data-workbench data-reveal aria-label="Simulación interactiva de seudonimización previa y respuesta con citas">
+  return `<div class="workbench" data-workbench data-reveal aria-label="Simulación interactiva de plataforma de IA privada desplegada en tu infraestructura">
     <div class="wb-toolbar">
       <div class="wb-tabs" role="tablist" aria-label="Escenario por departamento">
         ${tabsHtml}
       </div>
 
       <label class="wb-switch">
-        <input type="checkbox" data-wb-mode checked />
+        <input type="checkbox" data-wb-mode />
         <span class="wb-switch-track" aria-hidden="true"></span>
-        <span class="wb-switch-label" data-wb-mode-label>Vista del modelo: seudonimizada</span>
+        <span class="wb-switch-label" data-wb-mode-label>Módulo opcional: seudonimización previa</span>
       </label>
     </div>
 
     <div class="wb-grid" id="wb-panel" role="tabpanel" aria-labelledby="wb-tab-${escapeHtml(initial.id)}" data-wb-panel>
       <div class="wb-pane wb-pane--filter">
         <div class="wb-pane-head">
-          <span class="wb-pane-title">Capa de seudonimización previa</span>
+          <span class="wb-pane-title" data-wb-left-title>Cuaderno privado en tu servidor</span>
           <span class="wb-pane-meta" data-wb-notebook>${escapeHtml(initial.notebook)}</span>
         </div>
         <div class="wb-table-wrap">
           <table class="wb-table">
             <thead>
-              <tr>
-                <th scope="col">Dato detectado</th>
-                <th scope="col">Etiqueta enviada al modelo</th>
-                <th scope="col">Categoría</th>
+              <tr data-wb-table-head>
+                <th scope="col">Documento indexado</th>
+                <th scope="col">Extensión</th>
+                <th scope="col">Permisos</th>
               </tr>
             </thead>
             <tbody data-wb-mappings>
-              ${mappingsHtml}
+              ${docsHtml}
             </tbody>
           </table>
         </div>
-        <p class="wb-footnote">Sustitución ejecutada dentro de tu perímetro antes de la inferencia. Datos ficticios de demostración.</p>
+        <p class="wb-footnote" data-wb-footnote>On-premise o nodo dedicado UE · Modelo open source en local · Datos ficticios de demostración.</p>
       </div>
 
       <div class="wb-pane wb-pane--chat">
         <div class="wb-pane-head">
-          <span class="wb-pane-title">Consulta y respuesta con citas</span>
+          <span class="wb-pane-title">Asistente privado con citas exactas</span>
           <span class="wb-pane-meta">Local Perimeter · Zero External APIs</span>
         </div>
 
         <div class="wb-exchange">
           <div class="wb-msg wb-msg--question">
-            <span class="wb-msg-role" data-wb-q-role>Entrada recibida por el modelo local</span>
-            <p data-wb-question>${formatPseudonymizedText(initial.questionModel)}</p>
+            <span class="wb-msg-role" data-wb-q-role>Consulta procesada por tu modelo local</span>
+            <p data-wb-question>${formatPseudonymizedText(initial.questionTeam)}</p>
           </div>
 
           <div class="wb-msg wb-msg--answer">
             <span class="wb-msg-role">Respuesta fundamentada en tus documentos</span>
-            <p data-wb-answer>${formatPseudonymizedText(initial.answerModel)}</p>
+            <p data-wb-answer>${formatPseudonymizedText(initial.answerTeam)}</p>
             <ul class="wb-citations" data-wb-citations aria-label="Fuentes citadas">
               ${citationsHtml}
             </ul>
@@ -159,30 +159,30 @@ function renderArchitectureBlueprint(): string {
       <line class="arch-flow arch-flow--raw" x1="256" y1="154" x2="300" y2="154" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="10 18" stroke-linecap="round" />
       <polyline points="292,147 302,154 292,161" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 
-      <!-- Paso 2: Seudonimización (barrera central) -->
-      <g class="arch-node arch-node--core">
-        <rect x="308" y="76" width="232" height="156" rx="10" fill="#14233b" stroke="#60a5fa" stroke-width="1.6" />
-        <text x="328" y="108" fill="#ffffff" font-family="Space Grotesk, Inter, sans-serif" font-size="16" font-weight="600">Seudonimización previa</text>
-        <text x="328" y="134" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="13.5">Sustitución de nombres,</text>
-        <text x="328" y="154" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="13.5">DNI, IBAN y direcciones</text>
-        <rect x="328" y="176" width="192" height="34" rx="6" fill="#08101c" stroke="rgba(206,243,74,0.45)" stroke-width="1" />
-        <text x="424" y="198" text-anchor="middle" fill="#cef34a" font-family="Inter, sans-serif" font-size="13" font-weight="600">[PERSONA_1] · [IBAN_1]</text>
+      <!-- Paso 2: Cuadernos y RAG local -->
+      <g class="arch-node">
+        <rect x="308" y="76" width="232" height="156" rx="10" fill="#111b2e" stroke="#29434d" stroke-width="1.2" />
+        <rect x="308" y="76" width="232" height="3" rx="1.5" fill="#34d399" />
+        <text x="328" y="108" fill="#ffffff" font-family="Space Grotesk, Inter, sans-serif" font-size="16" font-weight="600">Cuadernos y RAG local</text>
+        <text x="328" y="134" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="13.5">Indexación segregada</text>
+        <text x="328" y="154" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="13.5">por equipo y permisos</text>
+        <line x1="328" y1="176" x2="520" y2="176" stroke="#24334b" stroke-width="1" />
+        <text x="328" y="200" fill="#6ee7b7" font-family="Inter, sans-serif" font-size="13" font-weight="500">Seudonimización opcional</text>
       </g>
 
-      <!-- Flecha 2 (flujo seudonimizado lima/esmeralda animado) -->
+      <!-- Flecha 2 (flujo hacia modelo local) -->
       <line x1="540" y1="154" x2="584" y2="154" stroke="#334155" stroke-width="2" />
       <line class="arch-flow arch-flow--safe" x1="540" y1="154" x2="584" y2="154" stroke="#cef34a" stroke-width="2.5" stroke-dasharray="10 18" stroke-linecap="round" />
       <polyline points="576,147 586,154 576,161" fill="none" stroke="#cef34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 
-      <!-- Paso 3: RAG + Modelo local -->
-      <g class="arch-node">
-        <rect x="592" y="76" width="232" height="156" rx="10" fill="#111b2e" stroke="#29434d" stroke-width="1.2" />
-        <rect x="592" y="76" width="232" height="3" rx="1.5" fill="#34d399" />
-        <text x="612" y="108" fill="#ffffff" font-family="Space Grotesk, Inter, sans-serif" font-size="16" font-weight="600">RAG y modelo local</text>
-        <text x="612" y="134" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="13.5">Cuadernos segregados</text>
-        <text x="612" y="154" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="13.5">y modelo open source</text>
-        <line x1="612" y1="176" x2="804" y2="176" stroke="#24334b" stroke-width="1" />
-        <text x="612" y="200" fill="#6ee7b7" font-family="Inter, sans-serif" font-size="13" font-weight="500">Sin entrenamiento con tus datos</text>
+      <!-- Paso 3: Modelo open source desplegado en tu perímetro (núcleo) -->
+      <g class="arch-node arch-node--core">
+        <rect x="592" y="76" width="232" height="156" rx="10" fill="#14233b" stroke="#60a5fa" stroke-width="1.6" />
+        <text x="612" y="108" fill="#ffffff" font-family="Space Grotesk, Inter, sans-serif" font-size="16" font-weight="600">IA desplegada en local</text>
+        <text x="612" y="134" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="13.5">Modelos open source en</text>
+        <text x="612" y="154" fill="#cbd5e1" font-family="Inter, sans-serif" font-size="13.5">tus servidores o nodo UE</text>
+        <rect x="612" y="176" width="192" height="34" rx="6" fill="#08101c" stroke="rgba(206,243,74,0.45)" stroke-width="1" />
+        <text x="708" y="198" text-anchor="middle" fill="#cef34a" font-family="Inter, sans-serif" font-size="13" font-weight="600">Sin entrenamiento · 0 APIs</text>
       </g>
 
       <!-- Flecha 3 -->
@@ -216,13 +216,13 @@ function renderArchitectureBlueprint(): string {
           <h3>Documentos internos</h3>
           <p>Contratos, nóminas, expedientes e informes protegidos con SSO, MFA y roles.</p>
         </li>
-        <li class="arch-mobile-step arch-mobile-step--focus">
-          <h3>Seudonimización previa</h3>
-          <p>Nombres, DNI, IBAN y direcciones se sustituyen por <mark class="pii-token">[PERSONA_1]</mark> y <mark class="pii-token">[IBAN_1]</mark> antes del modelo.</p>
-        </li>
         <li class="arch-mobile-step">
-          <h3>RAG y modelo local</h3>
-          <p>Cuadernos segregados y modelo open source en tu entorno, sin entrenamiento con tus datos.</p>
+          <h3>Cuadernos y RAG local</h3>
+          <p>Colecciones segregadas por equipo con permisos propios y seudonimización previa opcional.</p>
+        </li>
+        <li class="arch-mobile-step arch-mobile-step--focus">
+          <h3>IA desplegada en local</h3>
+          <p>Modelos open source instalados en tus instalaciones o en tu nodo europeo dedicado, sin entrenamiento con tus datos.</p>
         </li>
         <li class="arch-mobile-step arch-mobile-step--safe">
           <h3>Respuesta con citas</h3>
@@ -233,23 +233,23 @@ function renderArchitectureBlueprint(): string {
     </div>
 
     <figcaption id="arch-caption" class="arch-caption">
-      Flujo íntegro dentro de tu entorno: el modelo open source procesa solo texto seudonimizado y cada respuesta enlaza al documento y página originales.
+      Despliegue íntegro dentro de tu perímetro: modelos open source ejecutados en local sobre tus cuadernos documentales, con citas exactas y módulo opcional de seudonimización.
     </figcaption>
   </figure>`;
 }
 
 function renderFeatureVisual(index: number): string {
   if (index === 0) {
-    return `<div class="bento-preview bento-preview--cite" aria-hidden="true">
-      <span class="bento-preview-text">Cláusula 9.2: preaviso de 60 días naturales.</span>
-      <span class="bento-preview-source">Contrato_marco.pdf · p. 7</span>
+    return `<div class="bento-preview bento-preview--infra" aria-hidden="true">
+      <span class="bento-infra-node">On-premise · Nodo dedicado UE</span>
+      <span class="bento-arrow">→</span>
+      <span class="bento-token">Zero External APIs</span>
     </div>`;
   }
   if (index === 1) {
-    return `<div class="bento-preview bento-preview--pii" aria-hidden="true">
-      <span class="bento-raw">Carlos Méndez · 48291042K</span>
-      <span class="bento-arrow">→</span>
-      <span class="bento-token">[PERSONA_1] · [DNI_1]</span>
+    return `<div class="bento-preview bento-preview--cite" aria-hidden="true">
+      <span class="bento-preview-text">Cláusula 9.2: preaviso de 60 días naturales.</span>
+      <span class="bento-preview-source">Contrato_marco.pdf · p. 7</span>
     </div>`;
   }
   return "";
@@ -423,7 +423,7 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
           </div>
           <div class="hero-split-right">
             <span class="hero-slashes" aria-hidden="true">//////////////////</span>
-            <p class="hero-sub">Asistente de IA y cuaderno documental en tu infraestructura o en tu nodo europeo. <strong>Seudonimización previa al modelo</strong>, sin salir de tu perímetro.</p>
+            <p class="hero-sub">Asistente de IA y cuaderno documental <strong>desplegados en tus instalaciones</strong> o en tu nodo europeo dedicado. Tus documentos nunca salen de tu empresa.</p>
             <div class="hero-ctas">
               <a class="btn btn-light" href="#demo" data-cta="hero">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg>
@@ -439,28 +439,22 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
 
         <div class="hero-ribbon-space" aria-hidden="true"></div>
 
-        <div class="container hero-cipher-legend" aria-hidden="true">
-          <span>Documentos confidenciales</span>
-          <span class="hero-cipher-legend-mid">Capa de seudonimización previa</span>
-          <span class="hero-cipher-legend-right">Modelo local en tu perímetro</span>
-        </div>
-
         <div class="container hero-trust-wrap">
           <ul class="hero-trust-strip" aria-label="Garantías verificables de EUPrivate">
             <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"></path><path d="M9 12l2 2 4-4"></path></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z"></path><path d="M9 12l2 2 4-4"></path></svg>
               <span>GDPR-ready</span>
             </li>
             <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="20" cy="12" r="1.3"></circle><circle cx="18.93" cy="16" r="1.3"></circle><circle cx="16" cy="18.93" r="1.3"></circle><circle cx="12" cy="20" r="1.3"></circle><circle cx="8" cy="18.93" r="1.3"></circle><circle cx="5.07" cy="16" r="1.3"></circle><circle cx="4" cy="12" r="1.3"></circle><circle cx="5.07" cy="8" r="1.3"></circle><circle cx="8" cy="5.07" r="1.3"></circle><circle cx="12" cy="4" r="1.3"></circle><circle cx="16" cy="5.07" r="1.3"></circle><circle cx="18.93" cy="8" r="1.3"></circle></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="20" cy="12" r="1.3"></circle><circle cx="18.93" cy="16" r="1.3"></circle><circle cx="16" cy="18.93" r="1.3"></circle><circle cx="12" cy="20" r="1.3"></circle><circle cx="8" cy="18.93" r="1.3"></circle><circle cx="5.07" cy="16" r="1.3"></circle><circle cx="4" cy="12" r="1.3"></circle><circle cx="5.07" cy="8" r="1.3"></circle><circle cx="8" cy="5.07" r="1.3"></circle><circle cx="12" cy="4" r="1.3"></circle><circle cx="16" cy="5.07" r="1.3"></circle><circle cx="18.93" cy="8" r="1.3"></circle></svg>
               <span>Built in Europe</span>
             </li>
             <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
               <span>Zero External APIs</span>
             </li>
             <li>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="9" y1="15" x2="15" y2="15"></line></svg>
               <span>Art. 28 DPA</span>
             </li>
           </ul>
@@ -538,7 +532,7 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
       <div class="container section">
         <div class="section-lead" data-reveal>
           <h2 class="section-heading">Para los equipos con más información sensible.</h2>
-          <p class="section-copy">Colecciones segregadas por departamento con permisos propios y seudonimización automática.</p>
+          <p class="section-copy">Colecciones segregadas por departamento en tu propia infraestructura, con permisos propios por equipo.</p>
         </div>
         <div class="audience-grid">
           ${audiencesHtml}
@@ -620,7 +614,7 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
         <div class="faq-layout">
           <div class="faq-intro" data-reveal>
             <h2 class="section-heading">Preguntas frecuentes</h2>
-            <p class="section-copy">Respuestas directas sobre soberanía del dato, seudonimización RGPD e infraestructura.</p>
+            <p class="section-copy">Respuestas directas sobre despliegue on-premise, nube soberana europea, seguridad y cumplimiento RGPD.</p>
           </div>
           <div class="faq-list" data-reveal>
             ${faqsHtml}

@@ -22,12 +22,25 @@ function renderHighlightedNodes(container: HTMLElement, text: string): void {
   }
 }
 
+function setTableHeaders(row: HTMLElement | null, labels: readonly [string, string, string]): void {
+  if (!row) return;
+  row.replaceChildren();
+  for (const label of labels) {
+    const th = document.createElement("th");
+    th.scope = "col";
+    th.textContent = label;
+    row.append(th);
+  }
+}
+
 export function initWorkbench(root: HTMLElement): void {
   const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-wb-tab]"));
   const modeToggle = root.querySelector<HTMLInputElement>("[data-wb-mode]");
-  const modeLabel = root.querySelector<HTMLElement>("[data-wb-mode-label]");
+  const leftTitleEl = root.querySelector<HTMLElement>("[data-wb-left-title]");
+  const tableHeadRow = root.querySelector<HTMLElement>("[data-wb-table-head]");
   const notebookEl = root.querySelector<HTMLElement>("[data-wb-notebook]");
   const mappingsBody = root.querySelector<HTMLTableSectionElement>("[data-wb-mappings]");
+  const footnoteEl = root.querySelector<HTMLElement>("[data-wb-footnote]");
   const questionRoleEl = root.querySelector<HTMLElement>("[data-wb-q-role]");
   const questionEl = root.querySelector<HTMLElement>("[data-wb-question]");
   const answerEl = root.querySelector<HTMLElement>("[data-wb-answer]");
@@ -37,7 +50,7 @@ export function initWorkbench(root: HTMLElement): void {
   if (tabs.length === 0) return;
 
   let currentScenario: WorkbenchScenario = workbenchScenarios[0]!;
-  let showModelView = modeToggle ? modeToggle.checked : true;
+  let showPseudonymization = modeToggle ? modeToggle.checked : false;
 
   const render = (): void => {
     for (const tab of tabs) {
@@ -47,62 +60,93 @@ export function initWorkbench(root: HTMLElement): void {
       if (selected && panel) panel.setAttribute("aria-labelledby", tab.id);
     }
 
-    if (modeLabel) {
-      modeLabel.textContent = showModelView
-        ? "Vista del modelo: seudonimizada"
-        : "Vista del equipo: reidentificada en local";
-    }
-
     if (notebookEl) {
       notebookEl.textContent = currentScenario.notebook;
     }
 
+    if (leftTitleEl) {
+      leftTitleEl.textContent = showPseudonymization
+        ? "Módulo opcional: seudonimización previa"
+        : "Cuaderno privado en tu servidor";
+    }
+
+    if (footnoteEl) {
+      footnoteEl.textContent = showPseudonymization
+        ? "Módulo adicional opcional ejecutado dentro de tu perímetro antes de la inferencia. Datos ficticios."
+        : "On-premise o nodo dedicado UE · Modelo open source en local · Datos ficticios de demostración.";
+    }
+
     if (questionRoleEl) {
-      questionRoleEl.textContent = showModelView
-        ? "Entrada recibida por el modelo local"
-        : "Pregunta formulada por el equipo autorizado";
+      questionRoleEl.textContent = showPseudonymization
+        ? "Entrada seudonimizada recibida por el modelo local"
+        : "Consulta procesada por tu modelo local";
     }
 
     if (questionEl) {
       renderHighlightedNodes(
         questionEl,
-        showModelView ? currentScenario.questionModel : currentScenario.questionTeam,
+        showPseudonymization ? currentScenario.questionModel : currentScenario.questionTeam,
       );
     }
 
     if (answerEl) {
       renderHighlightedNodes(
         answerEl,
-        showModelView ? currentScenario.answerModel : currentScenario.answerTeam,
+        showPseudonymization ? currentScenario.answerModel : currentScenario.answerTeam,
       );
     }
 
     if (mappingsBody) {
       mappingsBody.replaceChildren();
-      for (const item of currentScenario.mappings) {
-        const row = document.createElement("tr");
+      if (showPseudonymization) {
+        setTableHeaders(tableHeadRow, ["Dato detectado", "Etiqueta enviada al modelo", "Categoría"]);
+        for (const item of currentScenario.mappings) {
+          const row = document.createElement("tr");
 
-        const tdOrig = document.createElement("td");
-        tdOrig.className = "wb-original";
-        tdOrig.textContent = item.original;
+          const tdOrig = document.createElement("td");
+          tdOrig.className = "wb-original";
+          tdOrig.textContent = item.original;
 
-        const arrow = document.createElement("span");
-        arrow.className = "wb-arrow";
-        arrow.setAttribute("aria-hidden", "true");
-        arrow.textContent = "→";
+          const arrow = document.createElement("span");
+          arrow.className = "wb-arrow";
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.textContent = "→";
 
-        const tdToken = document.createElement("td");
-        const mark = document.createElement("mark");
-        mark.className = "pii-token";
-        mark.textContent = item.token;
-        tdToken.append(arrow, mark);
+          const tdToken = document.createElement("td");
+          const mark = document.createElement("mark");
+          mark.className = "pii-token";
+          mark.textContent = item.token;
+          tdToken.append(arrow, mark);
 
-        const tdCat = document.createElement("td");
-        tdCat.className = "wb-cat";
-        tdCat.textContent = item.category;
+          const tdCat = document.createElement("td");
+          tdCat.className = "wb-cat";
+          tdCat.textContent = item.category;
 
-        row.append(tdOrig, tdToken, tdCat);
-        mappingsBody.append(row);
+          row.append(tdOrig, tdToken, tdCat);
+          mappingsBody.append(row);
+        }
+      } else {
+        setTableHeaders(tableHeadRow, ["Documento indexado", "Extensión", "Permisos"]);
+        for (const doc of currentScenario.documents) {
+          const row = document.createElement("tr");
+
+          const tdName = document.createElement("td");
+          tdName.className = "wb-doc-name";
+          tdName.textContent = doc.name;
+
+          const tdPages = document.createElement("td");
+          tdPages.className = "wb-doc-pages";
+          tdPages.textContent = doc.pages;
+
+          const tdAccess = document.createElement("td");
+          const accessChip = document.createElement("span");
+          accessChip.className = "wb-doc-access";
+          accessChip.textContent = doc.access;
+          tdAccess.append(accessChip);
+
+          row.append(tdName, tdPages, tdAccess);
+          mappingsBody.append(row);
+        }
       }
     }
 
@@ -152,7 +196,7 @@ export function initWorkbench(root: HTMLElement): void {
   });
 
   modeToggle?.addEventListener("change", () => {
-    showModelView = modeToggle.checked;
+    showPseudonymization = modeToggle.checked;
     render();
   });
 }

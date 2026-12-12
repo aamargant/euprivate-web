@@ -36,11 +36,18 @@ export interface RedactionMapping {
   category: string;
 }
 
+export interface IndexedDocument {
+  name: string;
+  pages: string;
+  access: string;
+}
+
 export interface WorkbenchScenario {
   id: "legal" | "rrhh" | "finanzas" | "operaciones";
   label: string;
   notebook: string;
   documentName: string;
+  documents: readonly IndexedDocument[];
   questionTeam: string;
   questionModel: string;
   answerTeam: string;
@@ -138,6 +145,11 @@ export const workbenchScenarios: readonly WorkbenchScenario[] = [
     label: "Legal",
     notebook: "Cuaderno: Contratos de proveedores 2026",
     documentName: "Contrato_servicios_marco.pdf",
+    documents: [
+      { name: "Contrato_servicios_marco.pdf", pages: "42 págs.", access: "Solo Legal" },
+      { name: "Anexo_II_garantias.pdf", pages: "14 págs.", access: "Solo Legal" },
+      { name: "Politica_riesgos_2026.pdf", pages: "28 págs.", access: "Legal y Dirección" },
+    ],
     questionTeam: "¿Qué plazo de preaviso exige el contrato firmado por Carlos Méndez para resolverlo sin penalización?",
     questionModel: "¿Qué plazo de preaviso exige el contrato firmado por [PERSONA_1] para resolverlo sin penalización?",
     answerTeam: "Según la cláusula 9.2, cualquiera de las partes puede resolver el acuerdo con 60 días naturales de preaviso por escrito. La devolución de garantías vinculadas a la cuenta ES91 2100 0418 4502 0005 1332 se liquida en el anexo II.",
@@ -154,6 +166,11 @@ export const workbenchScenarios: readonly WorkbenchScenario[] = [
     label: "Recursos humanos",
     notebook: "Cuaderno: Convenio y políticas internas",
     documentName: "Expediente_teletrabajo_2026.pdf",
+    documents: [
+      { name: "Convenio_colectivo_2026.pdf", pages: "64 págs.", access: "Solo RRHH" },
+      { name: "Politica_trabajo_hibrido.pdf", pages: "18 págs.", access: "Toda la empresa" },
+      { name: "Expediente_teletrabajo_2026.pdf", pages: "9 págs.", access: "Solo RRHH" },
+    ],
     questionTeam: "¿Qué compensación por gastos de teletrabajo aplica al anexo laboral de Laura Serrano según el convenio vigente?",
     questionModel: "¿Qué compensación por gastos de teletrabajo aplica al anexo laboral de [PERSONA_1] según el convenio vigente?",
     answerTeam: "El artículo 14 del acuerdo colectivo establece una compensación mensual de 45 euros para jornadas remotas superiores al 30 %. La revisión de domicilio en C/ Alcalá 142, Madrid se tramita mediante solicitud interna.",
@@ -170,6 +187,11 @@ export const workbenchScenarios: readonly WorkbenchScenario[] = [
     label: "Finanzas",
     notebook: "Cuaderno: Auditoría y cierre fiscal",
     documentName: "Informe_control_facturacion_Q3.pdf",
+    documents: [
+      { name: "Informe_control_facturacion_Q3.pdf", pages: "31 págs.", access: "Solo Finanzas" },
+      { name: "Politica_tesoreria.pdf", pages: "22 págs.", access: "Finanzas y Dirección" },
+      { name: "Anexo_retenciones_2026.pdf", pages: "12 págs.", access: "Solo Finanzas" },
+    ],
     questionTeam: "¿Existen discrepancias en las retenciones de la factura de Javier Ortega respecto a la política de compras?",
     questionModel: "¿Existen discrepancias en las retenciones de la factura de [PERSONA_1] respecto a la política de compras?",
     answerTeam: "La factura F-2026-0891 aplica una retención del 15 % acorde al epígrafe profesional. Sin embargo, el certificado bancario asociado a ES76 0049 1500 0512 3456 7892 requiere validación de tesorería antes del pago.",
@@ -186,6 +208,11 @@ export const workbenchScenarios: readonly WorkbenchScenario[] = [
     label: "Operaciones",
     notebook: "Cuaderno: Manuales e incidencias SLA",
     documentName: "Protocolo_escalado_clientes.pdf",
+    documents: [
+      { name: "Protocolo_escalado_clientes.pdf", pages: "26 págs.", access: "Operaciones" },
+      { name: "Matriz_SLA_2026.pdf", pages: "15 págs.", access: "Operaciones y Soporte" },
+      { name: "Manual_continuidad_turno.pdf", pages: "38 págs.", access: "Operaciones" },
+    ],
     questionTeam: "¿Cuál es el procedimiento de escalado si falla la entrega prioritaria reportada por Elena Ruiz?",
     questionModel: "¿Cuál es el procedimiento de escalado si falla la entrega prioritaria reportada por [PERSONA_1]?",
     answerTeam: "Ante una incidencia de prioridad alta se abre registro en menos de 30 minutos y se notifica al responsable de turno. El contacto técnico +34 612 345 678 solo recibe el parte sin datos personales de terceros.",
@@ -210,18 +237,18 @@ export const problems: readonly Item[] = [
   },
   {
     title: "Con EUPrivate",
-    text: "Productividad de IA en tu perímetro, con datos personales seudonimizados antes del modelo.",
+    text: "Modelos de IA desplegados en tu propia infraestructura o nodo europeo dedicado. Control total y cero fugas.",
   },
 ];
 
 export const features: readonly Item[] = [
   {
-    title: "Chat privado con citas",
-    text: "Consulta tus documentos en lenguaje natural. Cada respuesta señala el archivo y la página exacta.",
+    title: "Despliegue en tu infraestructura",
+    text: "Instalamos modelos open source en tus propios servidores o en un nodo dedicado en la UE, sin llamadas a APIs externas.",
   },
   {
-    title: "Seudonimización RGPD",
-    text: "Nombres, DNI, IBAN y direcciones se sustituyen por etiquetas antes de llegar al modelo local.",
+    title: "Chat privado con citas",
+    text: "Consulta tus documentos en lenguaje natural. Cada respuesta señala el archivo y la página exacta.",
   },
   {
     title: "Cuaderno documental",
@@ -236,8 +263,8 @@ export const features: readonly Item[] = [
     text: "Trazabilidad completa de accesos y consultas dentro de tu propio entorno.",
   },
   {
-    title: "Modelos open source en local",
-    text: "Ejecutados en tu infraestructura, sin llamadas a APIs externas ni entrenamiento con tus datos.",
+    title: "Seudonimización previa (opcional)",
+    text: "Módulo adicional que sustituye nombres, DNI o IBAN por etiquetas antes de que el modelo procese la consulta.",
   },
 ];
 
