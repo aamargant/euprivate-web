@@ -40,23 +40,23 @@ interface SceneProfile {
 }
 
 const DESKTOP_PROFILE: SceneProfile = {
-  artAspect: 1440 / 819,
-  amplitude: 0.5,
-  glyphCell: 0.02363,
-  markCell: 0.00949,
-  glyphGain: 1,
-  markGain: 1.386,
-  focalGap: 0.16,
+  artAspect: 2.12,
+  amplitude: 0.46,
+  glyphCell: 0.0222,
+  markCell: 0.0086,
+  glyphGain: 0.98,
+  markGain: 1.38,
+  focalGap: 0.19,
 };
 
 const MOBILE_PROFILE: SceneProfile = {
-  artAspect: 0.6,
-  amplitude: 0.3,
-  glyphCell: 0.0123,
-  markCell: 0.00923,
-  glyphGain: 1.494,
-  markGain: 0.873,
-  focalGap: 0.115,
+  artAspect: 0.68,
+  amplitude: 0.28,
+  glyphCell: 0.0134,
+  markCell: 0.0086,
+  glyphGain: 1.44,
+  markGain: 0.9,
+  focalGap: 0.12,
 };
 
 const MOBILE_MAX_WIDTH = 575;
@@ -110,15 +110,15 @@ const DOCUMENT_GLYPHS: readonly GlyphSpec[] = [
   { text: "“" },
   { text: ":" },
   { text: "a" },
-  { bar: [0.45, 0.15] },
+  { bar: [0.47, 0.08] },
   { text: "?" },
   { text: "5" },
   { text: "€" },
-  { text: "!", bar: [0.3, 0.4] },
-  { text: "W", bar: [0.3, 0.4] },
+  { text: "$", bar: [0.47, 0.08] },
+  { text: "§", bar: [0.45, 0.12] },
 ];
 
-const GLYPH_FONT = '"Inter", ui-sans-serif, system-ui, sans-serif';
+const GLYPH_FONT = '"Helvetica Neue", "Inter", ui-sans-serif, system-ui, sans-serif';
 
 const VERTEX_SOURCE = /* glsl */ `
 attribute vec2 aPosition;
@@ -507,7 +507,9 @@ function computeLayout(canvas: HTMLCanvasElement, renderScale: number): Layout {
   const height = Math.max(1, Math.round(cssHeight * renderScale));
   const scale = width / cssWidth;
 
-  const artHeightCss = cssWidth / profile.artAspect;
+  const rawArtHeightCss = cssWidth / profile.artAspect;
+  // En pantallas panorámicas acotamos el alto del artboard al del lienzo para que la malla no se acerque.
+  const artHeightCss = cssWidth > MOBILE_MAX_WIDTH ? Math.min(rawArtHeightCss, cssHeight * 0.94) : rawArtHeightCss;
   const focalInCanvas = focalPosition(canvas, rect, cssHeight, profile.focalGap * artHeightCss);
   const windowTopCss = FOCAL_FROM_TOP * artHeightCss - focalInCanvas * cssHeight;
   const artHeight = artHeightCss * scale;
@@ -563,20 +565,21 @@ function createAtlasCanvas(cell: number, count: number): [HTMLCanvasElement, Can
   return [atlas, ctx];
 }
 
-/** Atlas de glifos de documento (blanco sobre negro, una fila de celdas cuadradas). */
+/** Atlas de glifos de documento (gris luminoso sobre negro, una fila de celdas cuadradas). */
 function buildGlyphAtlas(cell: number): HTMLCanvasElement {
   const [atlas, ctx] = createAtlasCanvas(cell, DOCUMENT_GLYPHS.length);
   if (!ctx) return atlas;
+  ctx.fillStyle = "#f0f4fa";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  // Glifos casi del tamaño de la celda: altura de x ≈ 0,55 y de cifra ≈ 0,72 de la celda.
-  ctx.font = `500 ${Math.round(cell * 0.98)}px ${GLYPH_FONT}`;
+  // Trazo limpio regular y proporción aireada dentro de cada celda, como en prelude.so.
+  ctx.font = `400 ${Math.round(cell * 0.84)}px ${GLYPH_FONT}`;
 
   DOCUMENT_GLYPHS.forEach((glyph, index) => {
     const x = index * cell;
     if (glyph.text) ctx.fillText(glyph.text, x + cell / 2, cell * 0.53);
     if (glyph.dot) {
-      const size = Math.max(1.5, cell * 0.11);
+      const size = Math.max(1.2, cell * 0.09);
       ctx.fillRect(x + (cell - size) / 2, cell * 0.5 - size / 2, size, size);
     }
     if (glyph.bar) {
