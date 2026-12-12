@@ -418,7 +418,7 @@ export function renderHomePage(env: BuildEnv): { head: string; body: string } {
 
         <div class="container hero-split" data-cipher-anchor>
           <div class="hero-split-left">
-            <p class="hero-eyebrow">Para Legal, RRHH, Finanzas y Operaciones</p>
+            <p class="hero-eyebrow">Infraestructura de IA privada · On-premise y nube UE</p>
             <h1 class="hero-title">La IA privada que tus documentos confidenciales sí pueden usar.</h1>
           </div>
           <div class="hero-split-right">
